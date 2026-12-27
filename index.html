@@ -258,7 +258,7 @@ const items=products.filter(p=>cart[p.id]).map(p=>({id:p.id,quantity:cart[p.id]}
 const submit=document.querySelector('#checkout .submit');
 submit.disabled=true;submit.textContent='Preparing secure checkout…';
 try{
-  const orderRes=await fetch('/.netlify/functions/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items})});
+  const orderRes=await fetch('/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items})});
   const orderData=await orderRes.json();
   if(!orderRes.ok)throw new Error(orderData.error||'Could not create payment order.');
   const options={
