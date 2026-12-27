@@ -18,33 +18,85 @@ const PRODUCTS = {
   16: { name: "Crispy Fried Chicken", price: 149 }
 };
 
+export async function onRequestPost({ request, env }) {
+  const json = (data, status = 200) =>
+    new Response(JSON.stringify(data), {
+      status,
+      headers: { "Content-Type": "application/json" }
+    });
 
-exports.handler = async (event) => {
-  if (event.httpMethod !== "POST") return { statusCode: 405, body: JSON.stringify({ error: "Method not allowed" }) };
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
-  if (!keyId || !keySecret) return { statusCode: 500, body: JSON.stringify({ error: "Payment gateway is not configured yet." }) };
+  const keyId = env.RAZORPAY_KEY_ID;
+  const keySecret = env.RAZORPAY_KEY_SECRET;
+
+  if (!keyId || !keySecret) {
+    return json({ error: "Payment gateway is not configured yet." }, 500);
+  }
+
   try {
-    const body = JSON.parse(event.body || "{}");
-    if (!Array.isArray(body.items) || body.items.length === 0) return { statusCode: 400, body: JSON.stringify({ error: "Your cart is empty." }) };
+    const body = await request.json();
+
+    if (!Array.isArray(body.items) || !body.items.length) {
+      return json({ error: "Your cart is empty." }, 400);
+    }
+
     let amountRupees = 0;
+
     for (const item of body.items) {
       const product = PRODUCTS[Number(item.id)];
       const qty = Number(item.quantity);
-      if (!product || !Number.isInteger(qty) || qty < 1 || qty > 20) return { statusCode: 400, body: JSON.stringify({ error: "Invalid cart item." }) };
+
+      if (!product || !Number.isInteger(qty) || qty < 1 || qty > 20) {
+        return json({ error: "Invalid cart item." }, 400);
+      }
+
       amountRupees += product.price * qty;
     }
-    const amount = amountRupees * 100;
-    const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
-    const response = await fetch("https://api.razorpay.com/v1/orders", {
-      method: "POST",
-      headers: { "Authorization": `Basic ${auth}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ amount, currency: "INR", receipt: `wok_${Date.now()}` })
-    });
+
+    const auth = btoa(`${keyId}:${keySecret}`);
+
+    const response = await fetch(
+      "https://api.razorpay.com/v1/orders",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Basic ${auth}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          amount: amountRupees * 100,
+          currency: "INR",
+          receipt: `wok_${Date.now()}`
+        })
+      }
+    );
+
     const data = await response.json();
-    if (!response.ok) return { statusCode: 502, body: JSON.stringify({ error: data.error?.description || "Razorpay could not create the order." }) };
-    return { statusCode: 200, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ keyId, orderId: data.id, amount: data.amount, currency: data.currency }) };
+
+    if (!response.ok) {
+      return json({
+        error: data.error?.description ||
+          "Razorpay could not create the order."
+      }, 502);
+    }
+
+    return json({
+      keyId,
+      orderId: data.id,
+      amount: data.amount,
+      currency: data.currency
+    });
+
   } catch (error) {
-    return { statusCode: 400, body: JSON.stringify({ error: "Invalid request." }) };
+    return json({ error: "Invalid request." }, 400);
   }
-};
+}
+
+export async function onRequest({ request }) {
+  return new Response(
+    JSON.stringify({ error: "Method not allowed." }),
+    {
+      status: 405,
+      headers: { "Content-Type": "application/json" }
+    }
+  );
+}
