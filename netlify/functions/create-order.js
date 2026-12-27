@@ -1,15 +1,23 @@
+
 const PRODUCTS = {
-  1: { name: "Veg Momos", price: 59 },
-  2: { name: "Chicken Momos", price: 89 },
-  3: { name: "Chicken Hakka Noodles", price: 119 },
-  4: { name: "Veg Fried Rice", price: 99 },
-  5: { name: "Chicken Fried Rice", price: 129 },
-  6: { name: "Chilli Chicken", price: 149 },
-  7: { name: "Crispy Chicken", price: 139 },
-  8: { name: "French Fries", price: 69 },
-  9: { name: "Chicken Burger", price: 99 },
-  10: { name: "Cold Drink", price: 35 }
+  1: { name: "Chicken Biryani Full Plate", price: 149 },
+  2: { name: "Chicken Biryani Half Plate", price: 79 },
+  3: { name: "Veg Momos", price: 59 },
+  4: { name: "Chicken Momos", price: 79 },
+  5: { name: "Veg Fried Momos", price: 69 },
+  6: { name: "Chicken Fried Momos", price: 89 },
+  7: { name: "Egg Roll", price: 40 },
+  8: { name: "Chicken Roll", price: 79 },
+  9: { name: "Veg Burger", price: 49 },
+  10: { name: "Cheese Burger", price: 59 },
+  11: { name: "Chicken Burger", price: 79 },
+  12: { name: "Paneer Burger", price: 69 },
+  13: { name: "Chilli Chicken (8 Pieces)", price: 159 },
+  14: { name: "Chicken Tikka (6 Pieces)", price: 129 },
+  15: { name: "Chicken Lollipop (4 Pieces)", price: 159 },
+  16: { name: "Crispy Fried Chicken", price: 149 }
 };
+
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return { statusCode: 405, body: JSON.stringify({ error: "Method not allowed" }) };
