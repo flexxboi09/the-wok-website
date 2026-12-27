@@ -274,7 +274,7 @@ try{
     handler:async function(response){
       submit.textContent='Verifying payment…';
       try{
-        const verifyRes=await fetch('/.netlify/functions/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({razorpay_order_id:response.razorpay_order_id,razorpay_payment_id:response.razorpay_payment_id,razorpay_signature:response.razorpay_signature})});
+        const verifyRes=await fetch('/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({razorpay_order_id:response.razorpay_order_id,razorpay_payment_id:response.razorpay_payment_id,razorpay_signature:response.razorpay_signature})});
         const verifyData=await verifyRes.json();
         if(!verifyRes.ok||!verifyData.verified)throw new Error(verifyData.error||'Payment could not be verified. Please contact The Wok before retrying.');
         const lines=products.filter(p=>cart[p.id]).map(p=>`${p.name} x ${cart[p.id]} = ₹${p.price*cart[p.id]}`);
