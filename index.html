@@ -227,8 +227,12 @@ function renderProducts(visibleCategories = categories) {
       <div class="menu-items">
         ${products.filter(product => product.cat === category).map(product => `
           <article class="menu-item">
-  <img src="${foodImages[product.id]}" alt="${product.name}" loading="lazy">
-    style="width:100%;height:180px;object-fit:cover;border-radius:12px;margin-bottom:12px;"
+  <img
+  src="${foodImages[product.id]}"
+  alt="${product.name}"
+  loading="lazy"
+  style="width:110px;height:110px;object-fit:cover;border-radius:10px;"
+> style="width:100%;height:180px;object-fit:cover;border-radius:12px;margin-bottom:12px;"
   >
   <div>
               <h4>${product.name}</h4>
