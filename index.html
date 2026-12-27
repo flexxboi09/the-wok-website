@@ -153,18 +153,30 @@ label{display:block;font-size:12px;color:#d4c4b8;margin:13px 0 6px}input,textare
 </form></div></div>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
-const products=[
-{id:1,name:"Veg Momos",cat:"Momos",price:59,desc:"Steamed dumplings with a spicy dip."},
-{id:2,name:"Chicken Momos",cat:"Momos",price:89,desc:"Juicy chicken-filled dumplings."},
-{id:3,name:"Chicken Hakka Noodles",cat:"Noodles & Rice",price:119,desc:"Wok-tossed noodles with vegetables."},
-{id:4,name:"Veg Fried Rice",cat:"Noodles & Rice",price:99,desc:"Classic wok-fried rice."},
-{id:5,name:"Chicken Fried Rice",cat:"Noodles & Rice",price:129,desc:"Fried rice with chicken."},
-{id:6,name:"Chilli Chicken",cat:"Chicken Specials",price:149,desc:"Spicy, savoury Indo-Chinese favourite."},
-{id:7,name:"Crispy Chicken",cat:"Chicken Specials",price:139,desc:"Crunchy chicken bites."},
-{id:8,name:"French Fries",cat:"Snacks",price:69,desc:"Golden, crispy potato fries."},
-{id:9,name:"Chicken Burger",cat:"Snacks",price:99,desc:"A hearty chicken burger."},
-{id:10,name:"Cold Drink",cat:"Beverages",price:35,desc:"Chilled refreshing drink."}
+
+const products = [
+  {id:1,name:"Chicken Biryani (Full)",cat:"Biryani",price:149,desc:"Aromatic chicken biryani, full plate."},
+  {id:2,name:"Chicken Biryani (Half)",cat:"Biryani",price:79,desc:"Delicious chicken biryani, half plate."},
+
+  {id:3,name:"Veg Momos",cat:"Momos",price:59,desc:"Steamed vegetable dumplings with spicy dip."},
+  {id:4,name:"Chicken Momos",cat:"Momos",price:79,desc:"Juicy chicken-filled steamed dumplings."},
+  {id:5,name:"Veg Fried Momos",cat:"Momos",price:69,desc:"Crispy fried vegetable momos."},
+  {id:6,name:"Chicken Fried Momos",cat:"Momos",price:89,desc:"Crispy fried chicken momos."},
+
+  {id:7,name:"Egg Roll",cat:"Rolls",price:40,desc:"Fresh egg roll with tasty filling."},
+  {id:8,name:"Chicken Roll",cat:"Rolls",price:79,desc:"Delicious chicken roll with sauces."},
+
+  {id:9,name:"Veg Burger",cat:"Burgers",price:49,desc:"Fresh vegetable burger."},
+  {id:10,name:"Cheese Burger",cat:"Burgers",price:59,desc:"Burger loaded with cheese."},
+  {id:11,name:"Chicken Burger",cat:"Burgers",price:79,desc:"Juicy chicken burger."},
+  {id:12,name:"Paneer Burger",cat:"Burgers",price:69,desc:"Delicious paneer burger."},
+
+  {id:13,name:"Chilli Chicken",cat:"Chicken Specials",price:159,desc:"Spicy chilli chicken, 8 pieces."},
+  {id:14,name:"Chicken Tikka",cat:"Chicken Specials",price:129,desc:"Tandoori-style chicken tikka, 6 pieces."},
+  {id:15,name:"Chicken Lollipop",cat:"Chicken Specials",price:159,desc:"Crispy chicken lollipop, 4 pieces."},
+  {id:16,name:"Crispy Fried Chicken",cat:"Chicken Specials",price:149,desc:"Golden crispy fried chicken."}
 ];
+
 const cart = {};
 const categories = [...new Set(products.map(product => product.cat))];
 const filters = document.getElementById('categories');
