@@ -497,7 +497,9 @@ async function placeOrder(e) {
               .filter(p => cart[p.id])
               .map(p => p.name + " x " + cart[p.id])
               .join(", ") + "\n" +
-            "Total: ₹" + (orderData.amount / 100) + "\n" +
+            "Subtotal: ₹" + (orderData.subtotal / 100) + "\n" +
+"Discount: ₹" + (orderData.discount / 100) + "\n" +
+"Final Total: ₹" + (orderData.amount / 100) + "\n" +
             "Payment ID: " + payment.razorpay_payment_id +
             (notes ? "\nRequests: " + notes : "");
 
