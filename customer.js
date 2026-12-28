@@ -1,3 +1,4 @@
+
 import { auth } from "./firebase.js";
 
 import {
@@ -12,13 +13,21 @@ const provider = new GoogleAuthProvider();
 const style = document.createElement("style");
 style.textContent = `
 #wok-account{position:fixed;right:16px;bottom:18px;z-index:20}
-#wok-account button,#wok-auth button{background:#ff7628;color:#160d07;border:0;border-radius:10px;padding:12px;font-weight:bold}
+#wok-account button,#wok-auth button{background:#ff7628;color:#160d07;border:0;border-radius:10px;padding:12px;font-weight:bold;cursor:pointer}
 #wok-auth{display:none;position:fixed;inset:0;z-index:30;background:#000c;align-items:center;justify-content:center;padding:18px}
 #wok-auth .panel{background:#1a1a1a;color:white;padding:24px;border-radius:16px;width:100%;max-width:390px;max-height:85vh;overflow:auto}
 #wok-auth input,#wok-auth textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0 14px;padding:12px;border-radius:8px;border:1px solid #555;background:#292929;color:white}
 #wok-auth label{font-size:14px}
 #wok-auth .secondary{background:#444;color:white}
+#wok-orders{margin-top:20px;border-top:1px solid #444;padding-top:14px}
+#wok-orders-list{display:grid;gap:12px;margin-top:12px}
+.wok-order{background:#292929;border:1px solid #444;border-radius:12px;padding:13px}
+.wok-order p{margin:6px 0;font-size:13px;color:#ddd}
+.wok-order strong{color:#fff}
+.wok-order-items{border-top:1px solid #555;margin-top:10px;padding-top:8px}
+#wok-orders button{margin-top:8px}
 `;
+
 document.head.append(style);
 
 document.body.insertAdjacentHTML("beforeend", `
@@ -47,6 +56,14 @@ document.body.insertAdjacentHTML("beforeend", `
         placeholder="House, street, area, Hiranpur"></textarea>
 
       <button id="wok-save">Save Profile</button>
+
+      <div id="wok-orders">
+        <h3>📦 My Orders</h3>
+        <button id="wok-load-orders">View Order History</button>
+        <p id="wok-orders-message"></p>
+        <div id="wok-orders-list"></div>
+      </div>
+
       <button class="secondary" id="wok-logout">Logout</button>
     </div>
   </div>
@@ -101,9 +118,91 @@ async function customerRequest(body = {}) {
   return data.customer;
 }
 
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function formatMoney(paise) {
+  return "₹" + (Number(paise || 0) / 100).toFixed(2);
+}
+
+async function loadOrders() {
+  try {
+    if (!currentUser) {
+      throw new Error("Please log in first.");
+    }
+
+    $("wok-orders-message").textContent = "Loading your orders...";
+    $("wok-orders-list").innerHTML = "";
+
+    const token = await currentUser.getIdToken();
+
+    const response = await fetch("/orders", {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Unable to load orders.");
+    }
+
+    const orders = data.orders || [];
+
+    if (!orders.length) {
+      $("wok-orders-message").textContent = "No previous orders found.";
+      return;
+    }
+
+    $("wok-orders-message").textContent =
+      `${orders.length} order(s) found.`;
+
+    $("wok-orders-list").innerHTML = orders.map(order => {
+      const items = (order.items || []).map(item => `
+        <p>
+          ${escapeHTML(item.item_name)}
+          × ${Number(item.quantity || 0)}
+          — ${formatMoney(item.line_total_paise)}
+        </p>
+      `).join("");
+
+      return `
+        <div class="wok-order">
+          <p><strong>Order:</strong> ${escapeHTML(order.id)}</p>
+          <p><strong>Date:</strong> ${escapeHTML(order.created_at)}</p>
+          <p><strong>Total:</strong> ${formatMoney(order.total_paise)}</p>
+          <p><strong>Payment:</strong> ${escapeHTML(order.payment_status)}</p>
+          <p><strong>Status:</strong> ${escapeHTML(order.order_status)}</p>
+          <div class="wok-order-items">
+            <strong>Items</strong>
+            ${items || "<p>Item details unavailable.</p>"}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+  } catch (error) {
+    $("wok-orders-message").textContent = error.message;
+  }
+}
+
+$("wok-load-orders").onclick = loadOrders;
+
 onAuthStateChanged(auth, async user => {
   currentUser = user;
   currentCustomer = null;
+
+  $("wok-orders-list").innerHTML = "";
+  $("wok-orders-message").textContent = "";
 
   if (!user) {
     $("wok-open").textContent = "👤 Login";
@@ -157,7 +256,6 @@ $("wok-logout").onclick = async () => {
   $("wok-auth").style.display = "none";
 };
 
-// Secure customer information for checkout.
 window.THEWOK_AUTH = {
   async getCheckoutData() {
     if (!currentUser) {
@@ -166,7 +264,6 @@ window.THEWOK_AUTH = {
     }
 
     const customer = await customerRequest();
-
     const name = (customer.name || "").trim();
 
     if (name.length < 2) {
