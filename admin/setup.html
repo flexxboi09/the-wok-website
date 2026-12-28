@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>THE WOK - Admin Setup</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #101713;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 390px;
+      padding: 28px;
+      border: 1px solid #34483b;
+      border-radius: 16px;
+      background: #19251e;
+    }
+    h2 { margin-top: 0; color: #d9bd82; }
+    p { color: #bdc9bf; line-height: 1.5; }
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    input {
+      border: 1px solid #536557;
+      background: #101713;
+      color: white;
+    }
+    button {
+      border: 0;
+      background: #d9bd82;
+      color: #172018;
+      font-weight: bold;
+    }
+    #message { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h2>THE WOK</h2>
+    <p>Create your first administrator account.</p>
+
+    <form id="setupForm">
+      <input name="username" placeholder="Admin username"
+        minlength="3" maxlength="30" required
+        pattern="[A-Za-z0-9_]+"
+        autocomplete="username">
+
+      <input name="password" type="password"
+        placeholder="Admin password (12+ characters)"
+        minlength="12" maxlength="128" required
+        autocomplete="new-password">
+
+      <input name="setupSecret" type="password"
+        placeholder="Cloudflare setup secret"
+        required autocomplete="off">
+
+      <button type="submit">CREATE ADMIN ACCOUNT</button>
+    </form>
+
+    <p id="message" role="status"></p>
+  </main>
+
+  <script>
+    const form = document.getElementById("setupForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "Creating account...";
+
+      const data = Object.fromEntries(new FormData(form).entries());
+
+      try {
+        const response = await fetch("/admin/setup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        message.textContent = result.message || result.error ||
+          "Something went wrong.";
+
+        if (response.ok) {
+          form.reset();
+          form.querySelector("button").disabled = true;
+        }
+      } catch {
+        message.textContent = "Connection error. Please try again.";
+      }
+    });
+  </script>
+</body>
+</html>
