@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +7,7 @@
 <meta name="theme-color" content="#101010">
 <title>The Wok | Art Of Flavours</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap">
+
 <style>
 :root{--bg:#101010;--panel:#1a1a1a;--muted:#aaa;--orange:#ff7628;--cream:#fff4e8;--line:#303030}
 *{box-sizing:border-box}
@@ -55,6 +57,18 @@ textarea{min-height:70px;resize:vertical}.paychoice{display:flex;gap:10px}
 .paychoice input{width:auto;flex-shrink:0}
 .submit{width:100%;padding:15px;border-radius:10px;background:var(--orange);color:#160d07;margin-top:16px;font-size:15px}
 .submit:disabled{opacity:.6;cursor:wait}.small{font-size:11px;color:#aaa;line-height:1.5}
+
+/* Customer Reviews */
+.reviews-section{max-width:1120px;margin:45px auto;padding:30px 6%;color:white}
+.reviews-heading{text-align:center;margin-bottom:25px}
+.reviews-heading h2{font-size:32px;margin:0 0 8px}
+.reviews-summary{color:#ff9a5c;font-size:18px;font-weight:bold}
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}
+.review-card{background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:18px}
+.review-stars{color:#ffb347;font-size:19px;letter-spacing:2px}
+.review-card p{color:#ddd;line-height:1.6;overflow-wrap:anywhere}
+.review-card small{color:#aaa}
+
 @media(max-width:900px){.menu{margin:30px 3%;padding:28px}.menu-items{grid-template-columns:1fr}}
 @media(max-width:600px){
 header{padding:12px 4%}.brand{font-size:24px}.tag{letter-spacing:2px;font-size:10px}
@@ -66,14 +80,18 @@ header{padding:12px 4%}.brand{font-size:24px}.tag{letter-spacing:2px;font-size:1
 .menu-item{grid-template-columns:95px minmax(0,1fr);gap:10px;padding:10px}
 .menu-item img{width:95px;height:100px}.menu-item h4{font-size:14px}.menu-item p{font-size:11px}
 .menu-order{gap:7px}.price{font-size:15px}.add{padding:8px 12px;font-size:12px}.drawer{padding:18px}
+.reviews-section{margin:25px auto;padding:25px 16px}
+.reviews-heading h2{font-size:27px}
 }
 </style>
 </head>
+
 <body>
 <header>
   <div><div class="brand">THE <span>WOK</span></div><div class="tag">ART OF FLAVOURS</div></div>
   <button class="cartbtn" onclick="openCart()">🛒 Cart <b id="cartCount">0</b></button>
 </header>
+
 <section class="hero">
   <div class="hero-inner">
     <div class="eyebrow">FRESHLY WOKED • MADE TO ORDER</div>
@@ -82,39 +100,80 @@ header{padding:12px 4%}.brand{font-size:24px}.tag{letter-spacing:2px;font-size:1
     <a class="primary" href="#menu">Explore Menu ↓</a>
   </div>
 </section>
+
 <div class="info">
-  <span>📍 Hiranpur, Pakur, Jharkhand</span><span>🕛 Daily: 12 PM – 10 PM</span><span>🛵 Delivery across Hiranpur</span>
+  <span>📍 Hiranpur, Pakur, Jharkhand</span>
+  <span>🕛 Daily: 12 PM – 10 PM</span>
+  <span>🛵 Delivery across Hiranpur</span>
 </div>
+
 <main class="menu" id="menu" aria-labelledby="menu-title">
-  <div class="menu-heading"><h2 id="menu-title">Our Menu</h2><p class="menu-note">Freshly prepared. Full of flavour.</p></div>
+  <div class="menu-heading">
+    <h2 id="menu-title">Our Menu</h2>
+    <p class="menu-note">Freshly prepared. Full of flavour.</p>
+  </div>
   <div class="categories" id="categories" role="group" aria-label="Filter menu by category"></div>
   <div id="products"></div>
   <p class="visually-hidden" id="menu-status" role="status"></p>
 </main>
-<footer><b style="color:white;letter-spacing:2px">THE WOK</b><br>ART OF FLAVOURS<br><br>Hiranpur, Pakur, Jharkhand · Orders: +91 92791 82154</footer>
+
+<!-- Customer Reviews -->
+<section class="reviews-section" id="reviews">
+  <div class="reviews-heading">
+    <h2>Customer Reviews</h2>
+    <div class="reviews-summary" id="reviews-summary">Loading ratings...</div>
+    <p class="muted">Real experiences from THE WOK customers.</p>
+  </div>
+  <div class="reviews-grid" id="reviews-list"></div>
+</section>
+
+<footer>
+  <b style="color:white;letter-spacing:2px">THE WOK</b><br>
+  ART OF FLAVOURS<br><br>
+  Hiranpur, Pakur, Jharkhand · Orders: +91 92791 82154
+</footer>
 
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeCart()">
   <div class="drawer">
-    <div class="drawerhead"><h2>Your order</h2><button class="close" onclick="closeCart()">×</button></div>
+    <div class="drawerhead">
+      <h2>Your order</h2>
+      <button class="close" onclick="closeCart()">×</button>
+    </div>
+
     <div id="cartItems"></div>
     <div class="total"><span>Total</span><span id="total">₹0</span></div>
+
     <form id="checkout" onsubmit="placeOrder(event)">
       <h3>Delivery details</h3>
-      <label for="custName">Your name *</label><input id="custName" required placeholder="Full name">
-      <label for="phone">Phone number *</label><input id="phone" required type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number">
-      <label for="address">Full delivery address in Hiranpur *</label><textarea id="address" required placeholder="House / area / landmark"></textarea>
+
+      <label for="custName">Your name *</label>
+      <input id="custName" required placeholder="Full name">
+
+      <label for="phone">Phone number *</label>
+      <input id="phone" required type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number">
+
+      <label for="address">Full delivery address in Hiranpur *</label>
+      <textarea id="address" required placeholder="House / area / landmark"></textarea>
+
       <label>Order type</label>
       <div class="paychoice">
         <label><input type="radio" name="ordertype" value="Home delivery" checked> Delivery</label>
         <label><input type="radio" name="ordertype" value="Takeaway"> Takeaway</label>
       </div>
+
       <label>Payment method</label>
-      <div class="paychoice"><label style="flex:1"><input type="radio" name="payment" value="Razorpay" checked> Razorpay secure payment</label></div>
-      <label for="notes">Cooking requests (optional)</label><textarea id="notes" placeholder="Less spicy, no onion, etc."></textarea>
+      <div class="paychoice">
+        <label style="flex:1"><input type="radio" name="payment" value="Razorpay" checked> Razorpay secure payment</label>
+      </div>
+
+      <label for="notes">Cooking requests (optional)</label>
+      <textarea id="notes" placeholder="Less spicy, no onion, etc."></textarea>
+
       <div style="margin-top:14px;padding:14px;background:#211b17;border:1px solid #75401f;border-radius:12px">
         <div style="font-weight:800;color:#ff9a5c;margin-bottom:6px">Secure online payment</div>
         <p class="small" style="margin:0">You will be redirected to Razorpay's secure checkout. Your order will open in WhatsApp only after the payment is successfully verified.</p>
       </div>
+
       <button class="submit" type="submit">Pay securely &amp; continue to WhatsApp</button>
       <p class="small">WhatsApp opens only after Razorpay confirms successful payment. The restaurant will then confirm availability and delivery details.</p>
     </form>
@@ -122,6 +181,7 @@ header{padding:12px 4%}.brand{font-size:24px}.tag{letter-spacing:2px;font-size:1
 </div>
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
 <script>
 const products = [
   {id:1,name:"Chicken Biryani (Full)",cat:"Biryani",price:149,desc:"Aromatic chicken biryani, full plate."},
@@ -180,11 +240,13 @@ for (const category of ['All', ...categories]) {
   button.className = 'chip';
   button.textContent = category;
   button.setAttribute('aria-pressed', String(category === 'All'));
+
   button.addEventListener('click', () => {
     filters.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-pressed', 'true');
     renderProducts(category === 'All' ? categories : [category]);
   });
+
   filters.append(button);
 }
 
@@ -194,37 +256,116 @@ function add(id) {
   updateCartCount();
   menuStatus.textContent = `${product.name} quantity in cart: ${cart[id]}.`;
 }
+
 function change(id,n) {
   cart[id] = (cart[id] || 0) + n;
   if (cart[id] <= 0) delete cart[id];
   renderCart();
   updateCartCount();
 }
+
 function updateCartCount() {
-  document.getElementById('cartCount').textContent = Object.values(cart).reduce((a,b) => a+b,0);
+  document.getElementById('cartCount').textContent =
+    Object.values(cart).reduce((a,b) => a+b,0);
 }
+
 function total() {
   return products.reduce((s,p) => s+p.price*(cart[p.id]||0),0);
 }
+
 function renderCart() {
   let chosen = products.filter(p => cart[p.id]);
+
   document.getElementById('cartItems').innerHTML = chosen.length ? chosen.map(p => `
     <div class="cartline">
       <div><b>${p.name}</b><div class="muted">₹${p.price} each</div></div>
-      <div class="qty"><button onclick="change(${p.id},-1)">−</button>${cart[p.id]}<button onclick="change(${p.id},1)">+</button></div>
+      <div class="qty">
+        <button onclick="change(${p.id},-1)">−</button>
+        ${cart[p.id]}
+        <button onclick="change(${p.id},1)">+</button>
+      </div>
     </div>
   `).join('') : '<div class="empty">Your cart is empty. Add something delicious!</div>';
+
   document.getElementById('total').textContent = '₹'+total();
 }
+
 function openCart() {
   document.getElementById('overlay').classList.add('show');
   renderCart();
 }
+
 function closeCart() {
   document.getElementById('overlay').classList.remove('show');
 }
 
+/* Public customer reviews */
+async function renderPublicReviews() {
+  const summary = document.getElementById("reviews-summary");
+  const list = document.getElementById("reviews-list");
 
+  try {
+    const response = await fetch("/reviews");
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error("Unable to load reviews.");
+    }
+
+    const reviews = data.reviews || [];
+
+    summary.textContent =
+      `⭐ ${Number(data.average || 0).toFixed(1)} / 5 · ${data.total || 0} Reviews`;
+
+    if (!reviews.length) {
+      list.textContent =
+        "No reviews yet. Be the first to share your experience!";
+      return;
+    }
+
+    list.innerHTML = reviews.map(review => {
+      const name = String(review.customer_name || "Customer")
+        .replace(/[&<>"']/g, c => ({
+          "&":"&amp;",
+          "<":"&lt;",
+          ">":"&gt;",
+          '"':"&quot;",
+          "'":"&#39;"
+        })[c]);
+
+      const text = String(review.review_text || "")
+        .replace(/[&<>"']/g, c => ({
+          "&":"&amp;",
+          "<":"&lt;",
+          ">":"&gt;",
+          '"':"&quot;",
+          "'":"&#39;"
+        })[c]);
+
+      const rating = Math.max(1, Math.min(5, Number(review.rating) || 1));
+      const date = String(review.created_at || "")
+        .replace(/[&<>"']/g, "");
+
+      return `
+        <article class="review-card">
+          <div class="review-stars">
+            ${"★".repeat(rating)}${"☆".repeat(5-rating)}
+          </div>
+          <p>${text || "Great experience!"}</p>
+          <strong>${name}</strong>
+          <br>
+          <small>${date}</small>
+        </article>
+      `;
+    }).join("");
+
+  } catch (error) {
+    summary.textContent = "Customer ratings";
+    list.textContent = "Reviews are temporarily unavailable.";
+  }
+}
+
+/* Checkout and Razorpay payment */
 async function placeOrder(e) {
   e.preventDefault();
 
@@ -293,139 +434,4 @@ async function placeOrder(e) {
 
     const options = {
       key: orderData.keyId,
-      amount: orderData.amount,
-      currency: orderData.currency,
-      name: "The Wok",
-      description: "Food order payment",
-      order_id: orderData.orderId,
-      prefill: {
-        name,
-        email: customer.email,
-        contact: phone
-      },
-      notes: {
-        customer_name: name,
-        phone,
-        order_type: type
-      },
-      theme: { color: "#ff7628" },
-
-      handler: async function(response) {
-        submit.textContent = "Verifying payment...";
-
-        try {
-          const verifyRes = await fetch("/verify-payment", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${customer.token}`
-            },
-            body: JSON.stringify({
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature
-            })
-          });
-
-          const verifyData = await verifyRes.json();
-
-          if (!verifyRes.ok || !verifyData.verified) {
-            throw new Error(
-              verifyData.error || "Payment could not be verified."
-            );
-          }
-
-          const lines = products
-            .filter(p => cart[p.id])
-            .map(p => `${p.name} x ${cart[p.id]} = ₹${p.price * cart[p.id]}`);
-
-          const msg = `Hello The Wok! My payment was successful.
-
-*Order ID:* ${orderData.localOrderId}
-*Payment ID:* ${response.razorpay_payment_id}
-*Customer:* ${name}
-*Phone:* ${phone}
-*Order type:* ${type}
-*Address:* ${address}
-
-*Items:*
-${lines.join("\n")}
-
-*Paid amount:* ₹${(orderData.amount / 100).toFixed(2)}
-*Requests:* ${notes || "None"}
-
-Please confirm my order.`;
-
-          const encodedText = encodeURIComponent(msg);
-
-          document.body.innerHTML = `
-            <main style="min-height:100vh;background:#101010;color:white;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;">
-              <section style="max-width:430px;width:100%;">
-                <div style="font-size:68px;color:#25d366;">✓</div>
-                <h1 style="color:#25d366;">Payment Successful!</h1>
-                <p style="color:#ccc;line-height:1.6;">
-                  Your payment has been verified.
-                  Now send your order to The Wok.
-                </p>
-                <div style="background:#1c1c1c;padding:14px;border-radius:12px;margin:20px 0;color:#ddd;font-size:13px;overflow-wrap:anywhere;">
-                  Order ID: ${orderData.localOrderId}
-                </div>
-                <a href="https://wa.me/919279182154?text=${encodedText}"
-                   target="_blank" rel="noopener"
-                   style="display:block;background:#25d366;color:#07150b;padding:17px;border-radius:12px;font-weight:bold;font-size:18px;text-decoration:none;margin-top:24px;">
-                  🟢 Send Order on WhatsApp
-                </a>
-                <p style="color:#aaa;font-size:12px;margin-top:20px;">
-                  Tap the button and press Send in WhatsApp.
-                </p>
-                <p style="color:#888;font-size:11px;margin-top:24px;">
-                  The Wok · Art Of Flavours
-                </p>
-              </section>
-            </main>
-          `;
-
-        } catch(err) {
-          alert(
-            err.message +
-            " If payment was deducted, contact The Wok before paying again."
-          );
-          submit.disabled = false;
-          submit.textContent = "Pay securely & continue to WhatsApp";
-        }
-      },
-
-      modal: {
-        ondismiss: function() {
-          submit.disabled = false;
-          submit.textContent = "Pay securely & continue to WhatsApp";
-        }
-      },
-
-      retry: { enabled: true }
-    };
-
-    const checkout = new Razorpay(options);
-
-    checkout.on("payment.failed", function(response) {
-      alert(response.error.description || "Payment failed.");
-      submit.disabled = false;
-      submit.textContent = "Pay securely & continue to WhatsApp";
-    });
-
-    checkout.open();
-
-  } catch(err) {
-    alert(err.message);
-    submit.disabled = false;
-    submit.textContent = "Pay securely & continue to WhatsApp";
-  }
-}
-
-renderProducts();
-
-</script>
-
-<script type="module" src="/customer.js"></script>
-</body>
-</html>
+   
