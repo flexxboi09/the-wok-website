@@ -55,6 +55,7 @@ export async function onRequestGet({ request, env }) {
         created_at
       FROM orders
       WHERE customer_id = ?
+        AND payment_status = 'paid'
       ORDER BY created_at DESC
       LIMIT 50
     `).bind(uid).all();
@@ -69,8 +70,7 @@ export async function onRequestGet({ request, env }) {
           quantity,
           line_total_paise
         FROM order_items
-        WHERE customer_id = ?
-  AND payment_status = 'paid'
+        WHERE order_id = ?
       `).bind(order.id).all();
 
       result.push({
