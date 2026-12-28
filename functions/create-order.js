@@ -64,6 +64,22 @@ async function verifyFirebaseToken(request) {
 
 export async function onRequestPost({ request, env }) {
   try {
+const timeParts = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Kolkata",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23"
+}).formatToParts(new Date());
+
+const hour = Number(timeParts.find(p => p.type === "hour").value);
+const minute = Number(timeParts.find(p => p.type === "minute").value);
+const currentMinutes = hour * 60 + minute;
+
+if (currentMinutes < 720 || currentMinutes >= 1320) {
+  return json({
+    error: "THE WOK is currently closed. Online ordering opens daily at 12:00 PM and closes at 10:00 PM."
+  }, 403);
+}
     if (!env.DB) {
       return json({ error: "Database unavailable." }, 500);
     }
