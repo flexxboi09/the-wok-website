@@ -1058,6 +1058,15 @@ function closeCart() {
   document.body.style.overflow = '';
 }
 
+function showClosedPopup() {
+  document.getElementById("closedModal").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function closeClosedPopup() {
+  document.getElementById("closedModal").classList.remove("show");
+  document.body.style.overflow = "";
+}
 /* Public customer reviews */
 async function renderPublicReviews() {
   const summary = document.getElementById("reviews-summary");
