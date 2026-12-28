@@ -148,8 +148,18 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "Invalid order amount." }, 400);
     }
 
-    const localOrderId = crypto.randomUUID();
+    // Automatic offers: only the highest eligible discount applies.
+    let discountPaise = 0;
 
+    if (subtotalPaise >= 49900) {
+      discountPaise = 6000;
+    } else if (subtotalPaise >= 29900) {
+      discountPaise = 3000;
+    }
+
+    const totalPaise = subtotalPaise - discountPaise;
+
+    const localOrderId = crypto.randomUUID();
     const auth = btoa(`${keyId}:${keySecret}`);
 
     const razorpayResponse = await fetch(
@@ -161,7 +171,7 @@ export async function onRequestPost({ request, env }) {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          amount: subtotalPaise,
+          amount: totalPaise,
           currency: "INR",
           receipt: `wok_${Date.now()}`
         })
@@ -177,7 +187,7 @@ export async function onRequestPost({ request, env }) {
       }, 502);
     }
 
-    if (razorpayData.amount !== subtotalPaise ||
+    if (razorpayData.amount !== totalPaise ||
         razorpayData.currency !== "INR") {
       return json({ error: "Payment amount mismatch." }, 502);
     }
@@ -198,7 +208,7 @@ export async function onRequestPost({ request, env }) {
           order_status,
           customer_id,
           customer_email
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, 'pending', 'received', ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'received', ?, ?)
       `).bind(
         localOrderId,
         razorpayData.id,
@@ -207,7 +217,8 @@ export async function onRequestPost({ request, env }) {
         address,
         orderType,
         subtotalPaise,
-        subtotalPaise,
+        discountPaise,
+        totalPaise,
         user.uid,
         user.email
       )
@@ -242,16 +253,21 @@ export async function onRequestPost({ request, env }) {
       localOrderId,
       keyId,
       orderId: razorpayData.id,
-      amount: razorpayData.amount,
-      currency: razorpayData.currency
+      amount: totalPaise,
+      subtotal: subtotalPaise,
+      discount: discountPaise,
+      total: totalPaise,
+      currency: "INR"
     });
 
   } catch (error) {
     const message = error.message || "";
 
-    if (message.includes("log in") ||
-        message.includes("login has expired") ||
-        message.includes("email is missing")) {
+    if (
+      message.includes("log in") ||
+      message.includes("login has expired") ||
+      message.includes("email is missing")
+    ) {
       return json({ error: message }, 401);
     }
 
