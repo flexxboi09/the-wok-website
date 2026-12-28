@@ -75,9 +75,9 @@ const hour = Number(timeParts.find(p => p.type === "hour").value);
 const minute = Number(timeParts.find(p => p.type === "minute").value);
 const currentMinutes = hour * 60 + minute;
 
-if (currentMinutes < 720 || currentMinutes >= 1320) {
+if (currentMinutes < 900 || currentMinutes >= 1320) {
   return json({
-    error: "THE WOK is currently closed. Online ordering opens daily at 12:00 PM and closes at 10:00 PM."
+    error: "THE WOK is currently closed. Online ordering opens daily at 3:00 PM and closes at 10:00 PM."
   }, 403);
 }
     if (!env.DB) {
@@ -125,8 +125,11 @@ if (currentMinutes < 720 || currentMinutes >= 1320) {
       return json({ error: "Please enter a valid phone number." }, 400);
     }
 
-    if (!address || address.length > 300) {
+    if (orderType === "Home delivery" && (!address || address.length > 300)) {
       return json({ error: "Please enter a valid delivery address." }, 400);
+    }
+    if (orderType === "Takeaway" && address.length > 300) {
+      return json({ error: "Pickup note is too long." }, 400);
     }
 
     if (!orderType || orderType.length > 30) {
