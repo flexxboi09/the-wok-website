@@ -141,7 +141,17 @@ header{padding:12px 4%}.brand{font-size:24px}.tag{letter-spacing:2px;font-size:1
     </div>
 
     <div id="cartItems"></div>
-    <div class="total"><span>Total</span><span id="total">₹0</span></div>
+    <div style="padding:14px;background:#211b17;border:1px solid #75401f;border-radius:12px;margin:15px 0">
+  <div style="color:#ff9a5c;font-weight:800;margin-bottom:10px">🎉 SPECIAL OFFERS</div>
+  <div class="small">Shop for ₹299 and get ₹30 OFF</div>
+  <div class="small">Shop for ₹499 and get ₹60 OFF</div>
+</div>
+
+<div style="padding:12px 0;border-bottom:1px solid #333">
+  <div class="total"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+  <div class="total" style="color:#55d98b"><span>Discount</span><span id="discount">-₹0</span></div>
+  <div class="total"><span>Payable Total</span><span id="total">₹0</span></div>
+</div>
 
     <form id="checkout" onsubmit="placeOrder(event)">
       <h3>Delivery details</h3>
