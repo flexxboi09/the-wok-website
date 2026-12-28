@@ -69,7 +69,8 @@ export async function onRequestGet({ request, env }) {
           quantity,
           line_total_paise
         FROM order_items
-        WHERE order_id = ?
+        WHERE customer_id = ?
+  AND payment_status = 'paid'
       `).bind(order.id).all();
 
       result.push({
