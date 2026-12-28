@@ -783,6 +783,39 @@ footer {
   font-weight: 900;
   font-size: 14px;
 }
+
+/* Premium THE WOK visual system */
+:root{--bg:#0d0d0e;--panel:#171719;--orange:#ff7628;--orange-light:#ff9a5c;--cream:#fff7ef;--muted:#a7a7aa}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 75% 0%,#2a170e 0,transparent 35%),#0d0d0e}
+header{padding:15px clamp(18px,6vw,88px);background:rgba(13,13,14,.9);border-bottom:1px solid #ffffff12}
+.hero{min-height:min(620px,72vh);padding:clamp(48px,8vw,110px) clamp(22px,9vw,140px);background-image:linear-gradient(90deg,rgba(9,9,10,.96),rgba(9,9,10,.72) 48%,rgba(9,9,10,.18)),url("images/menu/17.jpg");background-size:cover;background-position:center}
+.hero h1{font-size:clamp(52px,8vw,94px);letter-spacing:-5px}.hero p{font-size:clamp(15px,1.5vw,18px)}
+.primary{border-radius:999px;padding:15px 25px;box-shadow:0 10px 30px #ff762833}
+.info{background:#151517;border:0;padding:17px 5%;gap:12px 38px}
+.menu{max-width:1280px;margin:56px auto;padding:clamp(22px,4vw,48px);background:var(--cream);border-radius:24px;box-shadow:0 24px 80px #0008}
+.menu-heading h2{font-size:clamp(30px,4vw,42px)}
+.menu-tools{display:flex;gap:12px;margin:24px 0 0}
+.menu-search{width:100%;padding:14px 17px;border:1px solid #e8d9ca;border-radius:13px;background:#fff;color:#222;outline:none}
+.menu-search:focus{border-color:var(--orange);box-shadow:0 0 0 3px #ff762822}
+.categories{flex-wrap:nowrap;overflow-x:auto;padding:4px 0 16px;scrollbar-width:thin}
+.chip{white-space:nowrap;border-radius:999px;padding:11px 17px}
+.menu-items{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.menu-item{padding:11px;border-radius:18px;box-shadow:0 5px 18px #2a170e0a}
+.menu-item img{height:clamp(145px,16vw,205px);border-radius:13px;transition:transform .35s}
+.menu-item:hover img{transform:scale(1.025)}
+.add{border-radius:999px;padding:10px 17px}
+.reviews-heading h2{font-size:clamp(28px,4vw,38px)}
+.review-card{background:linear-gradient(145deg,#1b1b1e,#141416);border-color:#ffffff12;border-radius:18px}
+.drawer{max-width:490px;background:#141416;padding:25px;border-left:1px solid #ffffff1c}
+.drawerhead{top:-25px;padding:16px 0}.drawerhead h2{font-size:25px}
+.cartline{padding:17px 0}.qty button{border-radius:50%}
+#checkout{gap:11px}#checkout input:not([type=radio]),#checkout textarea{border-radius:12px;padding:14px}
+.submit{border-radius:999px;padding:16px}
+#wok-account button{border-radius:999px;box-shadow:0 12px 35px #0008}
+#wok-auth .panel{border:1px solid #ffffff20;border-radius:22px;box-shadow:0 25px 80px #0009}
+@media(max-width:850px){.menu-items{grid-template-columns:repeat(2,minmax(0,1fr))}.menu{margin:30px 14px}.hero{min-height:440px}}
+@media(max-width:600px){.hero{min-height:410px;padding:48px 23px;background-position:62% center}.hero h1{font-size:54px;letter-spacing:-3px}.menu{margin:22px 10px;padding:23px 13px}.menu-tools{margin-top:18px}.menu-search{padding:12px}.menu-items{gap:11px}.menu-item{padding:8px}.menu-item img{height:120px}.menu-item h4{font-size:13px}.menu-item p{font-size:11px;min-height:48px}.add{padding:8px 10px;font-size:11px}.drawer{padding:17px}}
+@media(prefers-reduced-motion:no-preference){.menu-item{animation:wokCardIn .35s both}@keyframes wokCardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}}
 </style>
 </head>
 
@@ -809,7 +842,7 @@ footer {
 
 <div class="info">
   <span>📍 Hiranpur, Pakur, Jharkhand</span>
-  <span>🕛 Daily: 12 PM – 10 PM</span>
+  <span>🕒 Online orders: 3 PM – 10 PM</span>
   <span>🛵 Delivery across Hiranpur</span>
 </div>
 
@@ -818,6 +851,7 @@ footer {
     <h2 id="menu-title">Our Menu</h2>
     <p class="menu-note">Freshly prepared. Full of flavour.</p>
   </div>
+  <div class="menu-tools"><input class="menu-search" id="menuSearch" type="search" placeholder="Search dishes, e.g. momos or biryani" aria-label="Search menu"></div>
   <div class="categories" id="categories" role="group" aria-label="Filter menu by category"></div>
   <div id="products"></div>
   <p class="visually-hidden" id="menu-status" role="status"></p>
@@ -845,7 +879,7 @@ footer {
 
     <div class="closed-hours">
       <span class="small">ONLINE ORDERING HOURS</span>
-      <strong>12:00 PM – 10:00 PM</strong>
+      <strong>3:00 PM – 10:00 PM</strong>
     </div>
 
     <p>Thank you for choosing THE WOK.</p>
@@ -882,7 +916,7 @@ footer {
       <label for="phone">Phone number *</label>
       <input id="phone" required type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number">
 
-      <label for="address">Full delivery address in Hiranpur *</label>
+      <label for="address" id="addressLabel">Delivery address in Hiranpur *</label>
       <textarea id="address" required placeholder="House / area / landmark"></textarea>
 
       <label>Order type</label>
@@ -954,29 +988,28 @@ const foodImages = {
 const cart = {};
 const categories = [...new Set(products.map(product => product.cat))];
 const filters = document.getElementById('categories');
-const menuStatus = document.getElementById('menu-status');
+const menuStatus = document.getElementById("menu-status");
+let activeCategory = "All";
+let searchTerm = "";
 
-function renderProducts(visibleCategories = categories) {
-  document.getElementById('products').innerHTML = visibleCategories.map(category => `
-    <section class="menu-group">
-      <h3>${category}</h3>
-      <div class="menu-items">
-        ${products.filter(product => product.cat === category).map(product => `
-          <article class="menu-item">
-            <img src="${foodImages[product.id]}" alt="${product.name}" loading="lazy" onerror="this.style.display='none'">
-            <div>
-              <h4>${product.name}</h4>
-              <p>${product.desc}</p>
-            </div>
-            <div class="menu-order">
-              <span class="price">₹${product.price}</span>
-              <button class="add" type="button" aria-label="Add ${product.name} to cart" onclick="add(${product.id})">+ Add</button>
-            </div>
-          </article>
-        `).join('')}
-      </div>
-    </section>
-  `).join('');
+function renderProducts() {
+  const matches = products.filter(product =>
+    (activeCategory === "All" || product.cat === activeCategory) &&
+    (!searchTerm || (product.name + " " + product.cat + " " + product.desc).toLowerCase().includes(searchTerm))
+  );
+  const groups = [...new Set(matches.map(product => product.cat))];
+  document.getElementById("products").innerHTML = groups.length ? groups.map(category => `
+    <section class="menu-group"><h3>${category}</h3><div class="menu-items">
+      ${matches.filter(product => product.cat === category).map(product => `
+        <article class="menu-item">
+          <img src="${foodImages[product.id]}" alt="${product.name}" loading="lazy" onerror="this.style.display='none'">
+          <div><h4>${product.name}</h4><p>${product.desc}</p></div>
+          <div class="menu-order"><span class="price">₹${product.price}</span>
+            <button class="add" type="button" aria-label="Add ${product.name} to cart" onclick="add(${product.id})">+ Add</button>
+          </div>
+        </article>`).join("")}
+    </div></section>`).join("") : '<p class="empty">No dishes found. Try another search.</p>';
+  menuStatus.textContent = matches.length + " menu items found.";
 }
 
 for (const category of ['All', ...categories]) {
@@ -990,11 +1023,17 @@ for (const category of ['All', ...categories]) {
     const active = filters.querySelector('[aria-pressed="true"]');
     if (active) active.setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-pressed', 'true');
-    renderProducts(category === 'All' ? categories : [category]);
+    activeCategory = category;
+    renderProducts();
   });
 
   filters.append(button);
 }
+
+document.getElementById("menuSearch").addEventListener("input", event => {
+  searchTerm = event.target.value.trim().toLowerCase();
+  renderProducts();
+});
 
 function add(id) {
   const product = products.find(item => item.id === id);
@@ -1079,7 +1118,7 @@ function isStoreOpenNow() {
   const minute = Number(parts.find(p => p.type === "minute").value);
   const currentMinutes = hour * 60 + minute;
 
-  return currentMinutes >= 720 && currentMinutes < 1320;
+  return currentMinutes >= 900 && currentMinutes < 1320;
 }
 /* Public customer reviews */
 async function renderPublicReviews() {
@@ -1182,7 +1221,7 @@ async function placeOrder(e) {
       throw new Error("Enter a valid 10-digit mobile number.");
     }
 
-    if (!address) {
+    if (type === "Home delivery" && !address) {
       throw new Error("Please enter your delivery address.");
     }
 
@@ -1202,7 +1241,7 @@ async function placeOrder(e) {
         items,
         name,
         phone,
-        address,
+        address: type === "Takeaway" ? "" : address,
         order_type: type,
         notes
       })
@@ -1257,7 +1296,7 @@ async function placeOrder(e) {
             "Order ID: " + orderData.localOrderId + "\n" +
             "Name: " + name + "\n" +
             "Phone: " + phone + "\n" +
-            "Address: " + address + "\n" +
+            "Address: " + (type === "Takeaway" ? "Takeaway" : address) + "\n" +
             "Order type: " + type + "\n" +
             "Items: " + products
               .filter(p => cart[p.id])
@@ -1328,6 +1367,13 @@ async function placeOrder(e) {
 }
 }
 
+document.querySelectorAll('input[name="ordertype"]').forEach(radio => radio.addEventListener("change", () => {
+  const takeaway = document.querySelector('input[name="ordertype"]:checked').value === "Takeaway";
+  const field = document.getElementById("address");
+  field.required = !takeaway;
+  field.placeholder = takeaway ? "Optional pickup note" : "House / area / landmark";
+  document.getElementById("addressLabel").textContent = takeaway ? "Pickup note (optional)" : "Delivery address in Hiranpur *";
+}));
 renderProducts();
 renderPublicReviews();
 
