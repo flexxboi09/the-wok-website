@@ -9,20 +9,15 @@ export async function onRequestPost({ request, env }) {
     });
 
   try {
-    if (!env.DB) {
-      return json({ error: "Database unavailable." }, 500);
-    }
+    if (!env.DB) return json({ error: "Database unavailable." }, 500);
 
     const authorization = request.headers.get("Authorization") || "";
     const idToken = authorization.startsWith("Bearer ")
       ? authorization.slice(7)
       : "";
 
-    if (!idToken) {
-      return json({ error: "Please log in first." }, 401);
-    }
+    if (!idToken) return json({ error: "Please log in first." }, 401);
 
-    // Ask Firebase to validate the ID token.
     const firebaseResponse = await fetch(
       `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_API_KEY}`,
       {
@@ -35,24 +30,26 @@ export async function onRequestPost({ request, env }) {
     const firebaseData = await firebaseResponse.json();
 
     if (!firebaseResponse.ok || !firebaseData.users?.length) {
-      return json({ error: "Invalid or expired login. Please log in again." }, 401);
+      return json({ error: "Invalid login. Please sign in again." }, 401);
     }
 
     const user = firebaseData.users[0];
     const uid = user.localId;
-    const phone = user.phoneNumber;
+    const email = user.email || "";
+    const name = user.displayName || "";
 
-    if (!uid || !phone || !/^\+[1-9]\d{7,14}$/.test(phone)) {
-      return json({ error: "Verified mobile number is missing." }, 401);
+    if (!uid || !email) {
+      return json({ error: "Google account email is missing." }, 401);
     }
 
     await env.DB.prepare(`
-      INSERT INTO customers (firebase_uid, phone)
-      VALUES (?, ?)
+      INSERT INTO customers (firebase_uid, phone, name)
+      VALUES (?, ?, ?)
       ON CONFLICT(firebase_uid)
-      DO UPDATE SET phone = excluded.phone,
-                    updated_at = CURRENT_TIMESTAMP
-    `).bind(uid, phone).run();
+      DO UPDATE SET
+        name = COALESCE(NULLIF(excluded.name, ''), customers.name),
+        updated_at = CURRENT_TIMESTAMP
+    `).bind(uid, email, name).run();
 
     const customer = await env.DB.prepare(`
       SELECT firebase_uid, phone, name, address
