@@ -1303,10 +1303,15 @@ async function placeOrder(e) {
     razorpay.open();
 
   } catch(error) {
+  if (/currently closed|ordering opens daily/i.test(error.message || "")) {
+    showClosedPopup();
+  } else {
     alert(error.message || "Unable to start checkout.");
-    submit.disabled = false;
-    submit.textContent = "Pay securely & continue to WhatsApp";
   }
+
+  submit.disabled = false;
+  submit.textContent = "Pay securely & continue to WhatsApp";
+}
 }
 
 renderProducts();
