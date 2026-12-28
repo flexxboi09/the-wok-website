@@ -1330,6 +1330,10 @@ async function placeOrder(e) {
 
 renderProducts();
 renderPublicReviews();
+
+if (!isStoreOpenNow()) {
+  showClosedPopup();
+}
 </script>
 
 <script type="module" src="customer.js"></script>
