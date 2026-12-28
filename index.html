@@ -1,770 +1,141 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101010">
-
 <title>The Wok | Art Of Flavours</title>
-
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap">
-
 <style>
-:root {
-  --bg: #101010;
-  --panel: #1a1a1a;
-  --muted: #aaa;
-  --orange: #ff7628;
-  --cream: #fff4e8;
-  --line: #303030;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: #fff;
-  font-family: "DM Sans", Arial, sans-serif;
-  overflow-x: hidden;
-}
-
-/* HEADER */
-
-header {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: #101010ee;
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
-  padding: 14px 5%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.brand {
-  font-weight: 900;
-  letter-spacing: 2px;
-  font-size: 27px;
-}
-
-.brand span {
-  color: var(--orange);
-}
-
-.tag {
-  font-size: 11px;
-  color: #d4b39c;
-  letter-spacing: 3px;
-  margin-top: 4px;
-}
-
-button {
-  border: 0;
-  cursor: pointer;
-  font-weight: 700;
-  font-family: inherit;
-}
-
-.cartbtn,
-.primary {
-  background: var(--orange);
-  color: #160d07;
-  border-radius: 999px;
-  padding: 14px 20px;
-  font-size: 15px;
-}
-
-/* HERO */
-
-.hero {
-  padding: 54px 6%;
-  background:
-    linear-gradient(90deg, #100d0b 0%, #17100bdb 48%, #17100b55 100%),
-    url("images/menu/17.jpg") center/cover no-repeat;
-  min-height: 350px;
-  display: flex;
-  align-items: center;
-}
-
-.hero-inner {
-  max-width: 620px;
-}
-
-.eyebrow {
-  color: var(--orange);
-  letter-spacing: 3px;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.hero h1 {
-  font-size: clamp(42px, 8vw, 76px);
-  line-height: .98;
-  margin: 14px 0;
-  font-weight: 900;
-}
-
-.hero p {
-  color: #e3d9d1;
-  line-height: 1.7;
-  max-width: 460px;
-}
-
-.hero .primary {
-  display: inline-block;
-  text-decoration: none;
-  margin-top: 12px;
-}
-
-/* INFO */
-
-.info {
-  display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
-  padding: 15px 6%;
-  background: #191512;
-  color: #e8d7c8;
-  font-size: 13px;
-  border-bottom: 1px solid var(--line);
-}
-
-/* MENU */
-
-.menu {
-  --menu-paper: #fff3e1;
-  --menu-ink: #281b16;
-  --menu-muted: #665044;
-  --menu-accent: #9f341b;
-  --menu-rule: #dfcbb4;
-
-  max-width: 1120px;
-  margin: 45px auto;
-  padding: 40px;
-  scroll-margin-top: 80px;
-  background: var(--menu-paper);
-  color: var(--menu-ink);
-  border-top: 5px solid var(--orange);
-  font-family: "DM Sans", Arial, sans-serif;
-}
-
-.menu-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 28px;
-}
-
-.menu-heading h2,
-.menu-group h3 {
-  margin: 0;
-  font-family: "Archivo Narrow", Impact, sans-serif;
-  font-weight: 700;
-}
-
-.menu-heading h2 {
-  font-size: clamp(48px, 8vw, 82px);
-  line-height: .95;
-  text-transform: uppercase;
-}
-
-.menu-note {
-  margin: 0;
-  color: var(--menu-muted);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.categories {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 22px 0 30px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--menu-rule);
-}
-
-.chip,
-.add {
-  min-height: 44px;
-  padding: 9px 14px;
-  border: 1px solid var(--menu-rule);
-  background: transparent;
-  color: var(--menu-ink);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.chip {
-  border-radius: 999px;
-}
-
-.chip[aria-pressed="true"] {
-  border-color: var(--menu-ink);
-  background: var(--menu-ink);
-  color: var(--menu-paper);
-}
-
-.chip:hover,
-.add:hover {
-  border-color: var(--menu-accent);
-}
-
-.menu button:focus-visible {
-  outline: 2px solid var(--menu-accent);
-  outline-offset: 3px;
-}
-
-/* CATEGORY */
-
-.menu-group + .menu-group {
-  margin-top: 35px;
-}
-
-.menu-group h3 {
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--menu-accent);
-  color: var(--menu-accent);
-  font-size: clamp(26px, 4vw, 34px);
-  line-height: 1;
-}
-
-/* PRODUCT GRID */
-
-.menu-items {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 15px;
-  margin-top: 15px;
-}
-
-.menu-item {
-  display: grid;
-  grid-template-columns: 110px minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 14px;
-  background: #fffaf2;
-  border: 1px solid var(--menu-rule);
-  border-radius: 12px;
-  min-width: 0;
-}
-
-.menu-item img {
-  grid-column: 1;
-  grid-row: 1 / 3;
-  width: 110px;
-  height: 110px;
-  object-fit: cover;
-  border-radius: 10px;
-  display: block;
-}
-
-.menu-item h4 {
-  margin: 0 0 6px;
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.menu-item p {
-  margin: 0;
-  color: var(--menu-muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.menu-order {
-  grid-column: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.price {
-  font-weight: 800;
-  white-space: nowrap;
-  color: var(--menu-ink);
-  font-size: 16px;
-}
-
-.add {
-  border-radius: 6px;
-  background: #f9dfcb;
-  color: var(--menu-accent);
-  white-space: nowrap;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* FOOTER */
-
-footer {
-  border-top: 1px solid var(--line);
-  padding: 28px 5%;
-  color: var(--muted);
-  font-size: 13px;
-  text-align: center;
-  line-height: 1.7;
-}
-
-/* CART */
-
-.overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: #000a;
-  z-index: 10;
-}
-
-.overlay.show {
-  display: block;
-}
-
-.drawer {
-  position: absolute;
-  right: 0;
-  top: 0;
-  height: 100%;
-  width: min(470px, 100%);
-  background: #171717;
-  padding: 22px;
-  overflow-y: auto;
-  border-left: 1px solid #444;
-}
-
-.drawerhead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.close {
-  background: #333;
-  color: white;
-  border-radius: 50%;
-  width: 35px;
-  height: 35px;
-  font-size: 20px;
-}
-
-.cartline {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.qty {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.qty button {
-  background: #333;
-  color: white;
-  border-radius: 6px;
-  padding: 7px 10px;
-}
-
-.total {
-  display: flex;
-  justify-content: space-between;
-  font-size: 18px;
-  font-weight: 800;
-  padding: 18px 0;
-}
-
-.muted {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.empty {
-  text-align: center;
-  color: #aaa;
-  padding: 25px;
-}
-
-/* CHECKOUT */
-
-label {
-  display: block;
-  font-size: 12px;
-  color: #d4c4b8;
-  margin: 13px 0 6px;
-}
-
-input,
-textarea,
-select {
-  width: 100%;
-  padding: 12px;
-  border-radius: 9px;
-  border: 1px solid #444;
-  background: #101010;
-  color: white;
-  font: inherit;
-}
-
-textarea {
-  min-height: 70px;
-  resize: vertical;
-}
-
-.paychoice {
-  display: flex;
-  gap: 10px;
-}
-
-.paychoice label {
-  flex: 1;
-  border: 1px solid #444;
-  border-radius: 9px;
-  padding: 12px;
-  color: #fff;
-  display: flex;
-  gap: 7px;
-  align-items: center;
-}
-
-.paychoice input {
-  width: auto;
-  flex-shrink: 0;
-}
-
-.submit {
-  width: 100%;
-  padding: 15px;
-  border-radius: 10px;
-  background: var(--orange);
-  color: #160d07;
-  margin-top: 16px;
-  font-size: 15px;
-}
-
-.submit:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
-.small {
-  font-size: 11px;
-  color: #aaa;
-  line-height: 1.5;
-}
-
-/* TABLET */
-
-@media(max-width: 900px) {
-  .menu {
-    margin: 30px 3%;
-    padding: 28px;
-  }
-
-  .menu-items {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* MOBILE */
-
-@media(max-width: 600px) {
-  header {
-    padding: 12px 4%;
-  }
-
-  .brand {
-    font-size: 24px;
-  }
-
-  .tag {
-    letter-spacing: 2px;
-    font-size: 10px;
-  }
-
-  .cartbtn {
-    padding: 12px 15px;
-    font-size: 13px;
-  }
-
-  .hero {
-    min-height: 320px;
-    padding: 40px 6%;
-    background-position: center;
-  }
-
-  .hero h1 {
-    font-size: 48px;
-  }
-
-  .info {
-    gap: 10px;
-    font-size: 11px;
-  }
-
-  .menu {
-    margin: 20px 10px;
-    padding: 20px 14px;
-  }
-
-  .menu-heading h2 {
-    font-size: 48px;
-  }
-
-  .categories {
-    gap: 7px;
-  }
-
-  .chip {
-    font-size: 12px;
-    padding: 8px 12px;
-  }
-
-  .menu-items {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .menu-item {
-    grid-template-columns: 95px minmax(0, 1fr);
-    gap: 10px;
-    padding: 10px;
-  }
-
-  .menu-item img {
-    width: 95px;
-    height: 100px;
-  }
-
-  .menu-item h4 {
-    font-size: 14px;
-  }
-
-  .menu-item p {
-    font-size: 11px;
-  }
-
-  .menu-order {
-    gap: 7px;
-  }
-
-  .price {
-    font-size: 15px;
-  }
-
-  .add {
-    padding: 8px 12px;
-    font-size: 12px;
-  }
-
-  .drawer {
-    padding: 18px;
-  }
+:root{--bg:#101010;--panel:#1a1a1a;--muted:#aaa;--orange:#ff7628;--cream:#fff4e8;--line:#303030}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:#fff;font-family:"DM Sans",Arial,Helvetica,sans-serif;overflow-x:hidden}
+header{position:sticky;top:0;z-index:5;background:#101010ee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 5%;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:900;letter-spacing:2px;font-size:27px}.brand span{color:var(--orange)}
+.tag{font-size:11px;color:#d4b39c;letter-spacing:3px;margin-top:4px}
+button{border:0;cursor:pointer;font-weight:700;font-family:inherit}
+.cartbtn,.primary{background:var(--orange);color:#160d07;border-radius:999px;padding:14px 20px;font-size:15px}
+.hero{padding:54px 6%;background:linear-gradient(90deg,#100d0b 0%,#17100bdb 48%,#17100b55 100%),url("images/menu/17.jpg") center/cover no-repeat;min-height:350px;display:flex;align-items:center}
+.hero-inner{max-width:620px}.eyebrow{color:var(--orange);letter-spacing:3px;font-size:12px;font-weight:800}
+.hero h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:14px 0;font-weight:900}
+.hero p{color:#e3d9d1;line-height:1.7;max-width:460px}
+.hero .primary{display:inline-block;text-decoration:none;margin-top:12px}
+.info{display:flex;gap:18px;flex-wrap:wrap;padding:15px 6%;background:#191512;color:#e8d7c8;font-size:13px;border-bottom:1px solid var(--line)}
+.menu{--menu-paper:#fff3e1;--menu-ink:#281b16;--menu-muted:#665044;--menu-accent:#9f341b;--menu-rule:#dfcbb4;max-width:1120px;margin:45px auto;padding:40px;scroll-margin-top:80px;background:var(--menu-paper);color:var(--menu-ink);border-top:5px solid var(--orange);font-family:"DM Sans",Arial,sans-serif}
+.menu-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 28px}
+.menu-heading h2,.menu-group h3{margin:0;font-family:"Archivo Narrow",Impact,sans-serif;font-weight:700}
+.menu-heading h2{font-size:clamp(48px,8vw,82px);line-height:.95;text-transform:uppercase}
+.menu-note{margin:0;color:var(--menu-muted);font-size:14px;line-height:1.5}
+.categories{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 30px;padding-bottom:18px;border-bottom:1px solid var(--menu-rule)}
+.chip,.add{min-height:44px;padding:9px 14px;border:1px solid var(--menu-rule);background:transparent;color:var(--menu-ink);font:inherit;font-size:14px;font-weight:700}
+.chip{border-radius:999px}.chip[aria-pressed="true"]{border-color:var(--menu-ink);background:var(--menu-ink);color:var(--menu-paper)}
+.chip:hover,.add:hover{border-color:var(--menu-accent)}.menu button:focus-visible{outline:2px solid var(--menu-accent);outline-offset:3px}
+.menu-group+.menu-group{margin-top:35px}.menu-group h3{padding-bottom:10px;border-bottom:2px solid var(--menu-accent);color:var(--menu-accent);font-size:clamp(26px,4vw,34px);line-height:1}
+.menu-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:15px}
+.menu-item{display:grid;grid-template-columns:110px minmax(0,1fr);grid-template-rows:1fr auto;align-items:center;gap:10px;padding:14px;background:#fffaf2;border:1px solid var(--menu-rule);border-radius:12px;min-width:0}
+.menu-item img{grid-column:1;grid-row:1/3;width:110px;height:110px;object-fit:cover;border-radius:10px;display:block}
+.menu-item h4{margin:0 0 6px;font-size:15px;line-height:1.35}.menu-item p{margin:0;color:var(--menu-muted);font-size:12px;line-height:1.5}
+.menu-order{grid-column:2;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.price{font-weight:800;white-space:nowrap;color:var(--menu-ink);font-size:16px}
+.add{border-radius:6px;background:#f9dfcb;color:var(--menu-accent);white-space:nowrap}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+footer{border-top:1px solid var(--line);padding:28px 5%;color:var(--muted);font-size:13px;text-align:center;line-height:1.7}
+.overlay{display:none;position:fixed;inset:0;background:#000a;z-index:10}.overlay.show{display:block}
+.drawer{position:absolute;right:0;top:0;height:100%;width:min(470px,100%);background:#171717;padding:22px;overflow-y:auto;border-left:1px solid #444}
+.drawerhead{display:flex;justify-content:space-between;align-items:center}.close{background:#333;color:white;border-radius:50%;width:35px;height:35px;font-size:20px}
+.cartline{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:9px}.qty button{background:#333;color:white;border-radius:6px;padding:7px 10px}
+.total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;padding:18px 0}
+.muted{color:var(--muted);font-size:13px}.empty{text-align:center;color:#aaa;padding:25px}
+label{display:block;font-size:12px;color:#d4c4b8;margin:13px 0 6px}
+input,textarea,select{width:100%;padding:12px;border-radius:9px;border:1px solid #444;background:#101010;color:white;font:inherit}
+textarea{min-height:70px;resize:vertical}.paychoice{display:flex;gap:10px}
+.paychoice label{flex:1;border:1px solid #444;border-radius:9px;padding:12px;color:#fff;display:flex;gap:7px;align-items:center}
+.paychoice input{width:auto;flex-shrink:0}
+.submit{width:100%;padding:15px;border-radius:10px;background:var(--orange);color:#160d07;margin-top:16px;font-size:15px}
+.submit:disabled{opacity:.6;cursor:wait}.small{font-size:11px;color:#aaa;line-height:1.5}
+@media(max-width:900px){.menu{margin:30px 3%;padding:28px}.menu-items{grid-template-columns:1fr}}
+@media(max-width:600px){
+header{padding:12px 4%}.brand{font-size:24px}.tag{letter-spacing:2px;font-size:10px}
+.cartbtn{padding:12px 15px;font-size:13px}.hero{min-height:320px;padding:40px 6%;background-position:center}
+.hero h1{font-size:48px}.info{gap:10px;font-size:11px}
+.menu{margin:20px 10px;padding:20px 14px}.menu-heading h2{font-size:48px}
+.categories{gap:7px}.chip{font-size:12px;padding:8px 12px}
+.menu-items{grid-template-columns:1fr;gap:12px}
+.menu-item{grid-template-columns:95px minmax(0,1fr);gap:10px;padding:10px}
+.menu-item img{width:95px;height:100px}.menu-item h4{font-size:14px}.menu-item p{font-size:11px}
+.menu-order{gap:7px}.price{font-size:15px}.add{padding:8px 12px;font-size:12px}.drawer{padding:18px}
 }
 </style>
 </head>
-
 <body>
-
 <header>
-  <div>
-    <div class="brand">THE <span>WOK</span></div>
-    <div class="tag">ART OF FLAVOURS</div>
-  </div>
-
-  <button class="cartbtn" onclick="openCart()">
-    🛒 Cart <b id="cartCount">0</b>
-  </button>
+  <div><div class="brand">THE <span>WOK</span></div><div class="tag">ART OF FLAVOURS</div></div>
+  <button class="cartbtn" onclick="openCart()">🛒 Cart <b id="cartCount">0</b></button>
 </header>
-
 <section class="hero">
   <div class="hero-inner">
     <div class="eyebrow">FRESHLY WOKED • MADE TO ORDER</div>
-
-    <h1>
-      Cravings?<br>
-      <span style="color:var(--orange)">Handled.</span>
-    </h1>
-
-    <p>
-      Your favourite Chinese-inspired bites, made fresh
-      and delivered across Hiranpur.
-    </p>
-
+    <h1>Cravings?<br><span style="color:var(--orange)">Handled.</span></h1>
+    <p>Your favourite Chinese-inspired bites, made fresh and delivered across Hiranpur.</p>
     <a class="primary" href="#menu">Explore Menu ↓</a>
   </div>
 </section>
-
 <div class="info">
-  <span>📍 Hiranpur, Pakur, Jharkhand</span>
-  <span>🕛 Daily: 12 PM – 10 PM</span>
-  <span>🛵 Delivery across Hiranpur</span>
+  <span>📍 Hiranpur, Pakur, Jharkhand</span><span>🕛 Daily: 12 PM – 10 PM</span><span>🛵 Delivery across Hiranpur</span>
 </div>
-
 <main class="menu" id="menu" aria-labelledby="menu-title">
-
-  <div class="menu-heading">
-    <h2 id="menu-title">Our Menu</h2>
-    <p class="menu-note">
-      Freshly prepared. Full of flavour.
-    </p>
-  </div>
-
-  <div class="categories" id="categories"
-       role="group" aria-label="Filter menu by category">
-  </div>
-
+  <div class="menu-heading"><h2 id="menu-title">Our Menu</h2><p class="menu-note">Freshly prepared. Full of flavour.</p></div>
+  <div class="categories" id="categories" role="group" aria-label="Filter menu by category"></div>
   <div id="products"></div>
-
   <p class="visually-hidden" id="menu-status" role="status"></p>
-
 </main>
+<footer><b style="color:white;letter-spacing:2px">THE WOK</b><br>ART OF FLAVOURS<br><br>Hiranpur, Pakur, Jharkhand · Orders: +91 92791 82154</footer>
 
-<footer>
-  <b style="color:white;letter-spacing:2px">THE WOK</b>
-  <br>
-  ART OF FLAVOURS
-  <br><br>
-  Hiranpur, Pakur, Jharkhand · Orders: +91 92791 82154
-</footer>
-
-<div class="overlay" id="overlay"
-     onclick="if(event.target===this)closeCart()">
-
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeCart()">
   <div class="drawer">
-
-    <div class="drawerhead">
-      <h2>Your order</h2>
-      <button class="close" onclick="closeCart()">×</button>
-    </div>
-
+    <div class="drawerhead"><h2>Your order</h2><button class="close" onclick="closeCart()">×</button></div>
     <div id="cartItems"></div>
-
-    <div class="total">
-      <span>Total</span>
-      <span id="total">₹0</span>
-    </div>
-
+    <div class="total"><span>Total</span><span id="total">₹0</span></div>
     <form id="checkout" onsubmit="placeOrder(event)">
-
       <h3>Delivery details</h3>
-
-      <label for="custName">Your name *</label>
-      <input id="custName" required placeholder="Full name">
-
-      <label for="phone">Phone number *</label>
-      <input id="phone" required type="tel"
-             pattern="[0-9]{10}" maxlength="10"
-             placeholder="10-digit mobile number">
-
-      <label for="address">Full delivery address in Hiranpur *</label>
-      <textarea id="address" required
-                placeholder="House / area / landmark"></textarea>
-
+      <label for="custName">Your name *</label><input id="custName" required placeholder="Full name">
+      <label for="phone">Phone number *</label><input id="phone" required type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number">
+      <label for="address">Full delivery address in Hiranpur *</label><textarea id="address" required placeholder="House / area / landmark"></textarea>
       <label>Order type</label>
-
       <div class="paychoice">
-        <label>
-          <input type="radio" name="ordertype"
-                 value="Home delivery" checked>
-          Delivery
-        </label>
-
-        <label>
-          <input type="radio" name="ordertype"
-                 value="Takeaway">
-          Takeaway
-        </label>
+        <label><input type="radio" name="ordertype" value="Home delivery" checked> Delivery</label>
+        <label><input type="radio" name="ordertype" value="Takeaway"> Takeaway</label>
       </div>
-
       <label>Payment method</label>
-
-      <div class="paychoice">
-        <label style="flex:1">
-          <input type="radio" name="payment"
-                 value="Razorpay" checked>
-          Razorpay secure payment
-        </label>
-      </div>
-
-      <label for="notes">Cooking requests (optional)</label>
-
-      <textarea id="notes"
-                placeholder="Less spicy, no onion, etc."></textarea>
-
+      <div class="paychoice"><label style="flex:1"><input type="radio" name="payment" value="Razorpay" checked> Razorpay secure payment</label></div>
+      <label for="notes">Cooking requests (optional)</label><textarea id="notes" placeholder="Less spicy, no onion, etc."></textarea>
       <div style="margin-top:14px;padding:14px;background:#211b17;border:1px solid #75401f;border-radius:12px">
-
-        <div style="font-weight:800;color:#ff9a5c;margin-bottom:6px">
-          Secure online payment
-        </div>
-
-        <p class="small" style="margin:0">
-          You will be redirected to Razorpay's secure checkout.
-          Your order will open in WhatsApp only after the payment
-          is successfully verified.
-        </p>
-
+        <div style="font-weight:800;color:#ff9a5c;margin-bottom:6px">Secure online payment</div>
+        <p class="small" style="margin:0">You will be redirected to Razorpay's secure checkout. Your order will open in WhatsApp only after the payment is successfully verified.</p>
       </div>
-
-      <button class="submit" type="submit">
-        Pay securely &amp; continue to WhatsApp
-      </button>
-
-      <p class="small">
-        WhatsApp opens only after Razorpay confirms successful payment.
-        The restaurant will then confirm availability and delivery details.
-      </p>
-
+      <button class="submit" type="submit">Pay securely &amp; continue to WhatsApp</button>
+      <p class="small">WhatsApp opens only after Razorpay confirms successful payment. The restaurant will then confirm availability and delivery details.</p>
     </form>
   </div>
 </div>
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-
 <script>
-
 const products = [
   {id:1,name:"Chicken Biryani (Full)",cat:"Biryani",price:149,desc:"Aromatic chicken biryani, full plate."},
   {id:2,name:"Chicken Biryani (Half)",cat:"Biryani",price:79,desc:"Delicious chicken biryani, half plate."},
-
   {id:3,name:"Veg Momos",cat:"Momos",price:59,desc:"Steamed vegetable dumplings with spicy dip."},
   {id:4,name:"Chicken Momos",cat:"Momos",price:79,desc:"Juicy chicken-filled steamed dumplings."},
   {id:5,name:"Veg Fried Momos",cat:"Momos",price:69,desc:"Crispy fried vegetable momos."},
   {id:6,name:"Chicken Fried Momos",cat:"Momos",price:89,desc:"Crispy fried chicken momos."},
-
   {id:7,name:"Egg Roll",cat:"Rolls",price:40,desc:"Fresh egg roll with tasty filling."},
   {id:8,name:"Chicken Roll",cat:"Rolls",price:79,desc:"Delicious chicken roll with sauces."},
-
   {id:9,name:"Veg Burger",cat:"Burgers",price:49,desc:"Fresh vegetable burger."},
   {id:10,name:"Cheese Burger",cat:"Burgers",price:59,desc:"Burger loaded with cheese."},
   {id:11,name:"Chicken Burger",cat:"Burgers",price:79,desc:"Juicy chicken burger."},
   {id:12,name:"Paneer Burger",cat:"Burgers",price:69,desc:"Delicious paneer burger."},
-
   {id:13,name:"Chilli Chicken",cat:"Chicken Specials",price:159,desc:"Spicy chilli chicken, 8 pieces."},
   {id:14,name:"Chicken Tikka",cat:"Chicken Specials",price:129,desc:"Tandoori-style chicken tikka, 6 pieces."},
   {id:15,name:"Chicken Lollipop",cat:"Chicken Specials",price:159,desc:"Crispy chicken lollipop, 4 pieces."},
@@ -772,204 +143,93 @@ const products = [
 ];
 
 const foodImages = {
-  1:"images/menu/1.jpg",
-  2:"images/menu/2.jpg",
-  3:"images/menu/3.jpg",
-  4:"images/menu/4.jpg",
-  5:"images/menu/5.jpg",
-  6:"images/menu/6.jpg",
-  7:"images/menu/7.jpg",
-  8:"images/menu/8.jpg",
-  9:"images/menu/9.jpg",
-  10:"images/menu/10.jpg",
-  11:"images/menu/11.jpg",
-  12:"images/menu/12.jpg",
-  13:"images/menu/13.jpg",
-  14:"images/menu/14.jpg",
-  15:"images/menu/15.jpg",
-  16:"images/menu/16.jpg"
+  1:"images/menu/1.jpg",2:"images/menu/2.jpg",3:"images/menu/3.jpg",4:"images/menu/4.jpg",
+  5:"images/menu/5.jpg",6:"images/menu/6.jpg",7:"images/menu/7.jpg",8:"images/menu/8.jpg",
+  9:"images/menu/9.jpg",10:"images/menu/10.jpg",11:"images/menu/11.jpg",12:"images/menu/12.jpg",
+  13:"images/menu/13.jpg",14:"images/menu/14.jpg",15:"images/menu/15.jpg",16:"images/menu/16.jpg"
 };
 
 const cart = {};
-
 const categories = [...new Set(products.map(product => product.cat))];
-
 const filters = document.getElementById('categories');
 const menuStatus = document.getElementById('menu-status');
 
 function renderProducts(visibleCategories = categories) {
-
-  document.getElementById('products').innerHTML =
-    visibleCategories.map(category => `
-
-      <section class="menu-group">
-
-        <h3>${category}</h3>
-
-        <div class="menu-items">
-
-          ${products.filter(product => product.cat === category).map(product => `
-
-            <article class="menu-item">
-
-              <img
-                src="${foodImages[product.id]}"
-                alt="${product.name}"
-                loading="lazy"
-                onerror="this.style.display='none'"
-              >
-
-              <div>
-                <h4>${product.name}</h4>
-                <p>${product.desc}</p>
-              </div>
-
-              <div class="menu-order">
-
-                <span class="price">₹${product.price}</span>
-
-                <button
-                  class="add"
-                  type="button"
-                  aria-label="Add ${product.name} to cart"
-                  onclick="add(${product.id})"
-                >
-                  + Add
-                </button>
-
-              </div>
-
-            </article>
-
-          `).join('')}
-
-        </div>
-
-      </section>
-
-    `).join('');
+  document.getElementById('products').innerHTML = visibleCategories.map(category => `
+    <section class="menu-group">
+      <h3>${category}</h3>
+      <div class="menu-items">
+        ${products.filter(product => product.cat === category).map(product => `
+          <article class="menu-item">
+            <img src="${foodImages[product.id]}" alt="${product.name}" loading="lazy" onerror="this.style.display='none'">
+            <div><h4>${product.name}</h4><p>${product.desc}</p></div>
+            <div class="menu-order">
+              <span class="price">₹${product.price}</span>
+              <button class="add" type="button" aria-label="Add ${product.name} to cart" onclick="add(${product.id})">+ Add</button>
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    </section>
+  `).join('');
 }
 
 for (const category of ['All', ...categories]) {
-
   const button = document.createElement('button');
-
   button.type = 'button';
   button.className = 'chip';
   button.textContent = category;
-
-  button.setAttribute(
-    'aria-pressed',
-    String(category === 'All')
-  );
-
+  button.setAttribute('aria-pressed', String(category === 'All'));
   button.addEventListener('click', () => {
-
-    filters.querySelector('[aria-pressed="true"]')
-      .setAttribute('aria-pressed', 'false');
-
+    filters.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-pressed', 'true');
-
-    renderProducts(
-      category === 'All' ? categories : [category]
-    );
-
+    renderProducts(category === 'All' ? categories : [category]);
   });
-
   filters.append(button);
 }
 
 function add(id) {
-
   const product = products.find(item => item.id === id);
-
   cart[id] = (cart[id] || 0) + 1;
-
   updateCartCount();
-
-  menuStatus.textContent =
-    `${product.name} quantity in cart: ${cart[id]}.`;
+  menuStatus.textContent = `${product.name} quantity in cart: ${cart[id]}.`;
 }
-
-function change(id, n) {
-
+function change(id,n) {
   cart[id] = (cart[id] || 0) + n;
-
   if (cart[id] <= 0) delete cart[id];
-
   renderCart();
   updateCartCount();
 }
-
 function updateCartCount() {
-
-  document.getElementById('cartCount').textContent =
-    Object.values(cart).reduce((a,b) => a+b, 0);
+  document.getElementById('cartCount').textContent = Object.values(cart).reduce((a,b) => a+b,0);
 }
-
 function total() {
-
-  return products.reduce(
-    (s,p) => s + p.price * (cart[p.id] || 0),
-    0
-  );
+  return products.reduce((s,p) => s+p.price*(cart[p.id]||0),0);
 }
-
 function renderCart() {
-
   let chosen = products.filter(p => cart[p.id]);
-
-  document.getElementById('cartItems').innerHTML =
-    chosen.length
-    ? chosen.map(p => `
-
-      <div class="cartline">
-
-        <div>
-          <b>${p.name}</b>
-          <div class="muted">₹${p.price} each</div>
-        </div>
-
-        <div class="qty">
-
-          <button onclick="change(${p.id},-1)">−</button>
-
-          ${cart[p.id]}
-
-          <button onclick="change(${p.id},1)">+</button>
-
-        </div>
-
-      </div>
-
-    `).join('')
-
-    : '<div class="empty">Your cart is empty. Add something delicious!</div>';
-
-  document.getElementById('total').textContent = '₹' + total();
+  document.getElementById('cartItems').innerHTML = chosen.length ? chosen.map(p => `
+    <div class="cartline">
+      <div><b>${p.name}</b><div class="muted">₹${p.price} each</div></div>
+      <div class="qty"><button onclick="change(${p.id},-1)">−</button>${cart[p.id]}<button onclick="change(${p.id},1)">+</button></div>
+    </div>
+  `).join('') : '<div class="empty">Your cart is empty. Add something delicious!</div>';
+  document.getElementById('total').textContent = '₹'+total();
 }
-
 function openCart() {
-
   document.getElementById('overlay').classList.add('show');
-
   renderCart();
 }
-
 function closeCart() {
-
   document.getElementById('overlay').classList.remove('show');
 }
 
 async function placeOrder(e) {
-
   e.preventDefault();
-
   if (!Object.keys(cart).length) {
     alert('Please add an item to your cart first.');
     return;
   }
-
   if (typeof Razorpay === 'undefined') {
     alert('Secure payment checkout could not load. Please refresh and try again.');
     return;
@@ -978,91 +238,51 @@ async function placeOrder(e) {
   const name = document.getElementById('custName').value.trim();
   const phone = document.getElementById('phone').value.trim();
   const address = document.getElementById('address').value.trim();
-
-  const type = document.querySelector(
-    'input[name="ordertype"]:checked'
-  ).value;
-
+  const type = document.querySelector('input[name="ordertype"]:checked').value;
   const notes = document.getElementById('notes').value.trim();
-
-  const items = products
-    .filter(p => cart[p.id])
-    .map(p => ({id:p.id,quantity:cart[p.id]}));
-
+  const items = products.filter(p => cart[p.id]).map(p => ({id:p.id,quantity:cart[p.id]}));
   const submit = document.querySelector('#checkout .submit');
-
   submit.disabled = true;
   submit.textContent = 'Preparing secure checkout…';
 
   try {
-
     const orderRes = await fetch('/create-order', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({items})
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({items})
     });
-
     const orderData = await orderRes.json();
-
-    if (!orderRes.ok) {
-      throw new Error(orderData.error || 'Could not create payment order.');
-    }
+    if (!orderRes.ok) throw new Error(orderData.error || 'Could not create payment order.');
 
     const options = {
+      key:orderData.keyId,
+      amount:orderData.amount,
+      currency:orderData.currency,
+      name:'The Wok',
+      description:'Food order payment',
+      order_id:orderData.orderId,
+      prefill:{name,contact:phone},
+      notes:{customer_name:name,phone,order_type:type},
+      theme:{color:'#ff7628'},
 
-      key: orderData.keyId,
-      amount: orderData.amount,
-      currency: orderData.currency,
-
-      name: 'The Wok',
-      description: 'Food order payment',
-      order_id: orderData.orderId,
-
-      prefill: {
-        name,
-        contact: phone
-      },
-
-      notes: {
-        customer_name: name,
-        phone,
-        order_type: type
-      },
-
-      theme: {
-        color: '#ff7628'
-      },
-
-      handler: async function(response) {
-
+      handler:async function(response) {
         submit.textContent = 'Verifying payment…';
-
         try {
-
           const verifyRes = await fetch('/verify-payment', {
-            method: 'POST',
-            headers: {'Content-Type':'application/json'},
-
-            body: JSON.stringify({
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({
+              razorpay_order_id:response.razorpay_order_id,
+              razorpay_payment_id:response.razorpay_payment_id,
+              razorpay_signature:response.razorpay_signature
             })
           });
-
           const verifyData = await verifyRes.json();
-
           if (!verifyRes.ok || !verifyData.verified) {
-            throw new Error(
-              verifyData.error ||
-              'Payment could not be verified. Please contact The Wok before retrying.'
-            );
+            throw new Error(verifyData.error || 'Payment could not be verified. Please contact The Wok before retrying.');
           }
 
-          const lines = products
-            .filter(p => cart[p.id])
-            .map(p => `${p.name} x ${cart[p.id]} = ₹${p.price * cart[p.id]}`);
-
+          const lines = products.filter(p => cart[p.id]).map(p => `${p.name} x ${cart[p.id]} = ₹${p.price*cart[p.id]}`);
           const msg = `Hello The Wok! My payment was successful.
 
 *Payment ID:* ${response.razorpay_payment_id}
@@ -1079,63 +299,57 @@ ${lines.join('\n')}
 
 Please confirm my order.`;
 
-          const waUrl =
-            'https://wa.me/919279182154?text=' +
-            encodeURIComponent(msg);
+          const encodedText = encodeURIComponent(msg);
 
-          window.location.href = waUrl;
-
+          // Payment has been verified. Show a cross-platform success page.
+          // Customer taps the WhatsApp button; the app/browser handles the link.
+          document.body.innerHTML = `
+            <main style="min-height:100vh;background:#101010;color:white;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;">
+              <section style="max-width:430px;width:100%;">
+                <div style="font-size:68px;color:#25d366;line-height:1.2;">✓</div>
+                <h1 style="color:#25d366;margin:12px 0;">Payment Successful!</h1>
+                <p style="color:#ccc;font-size:16px;line-height:1.6;">Your payment has been received.<br>Now send your order to The Wok.</p>
+                <div style="background:#1c1c1c;padding:14px;border-radius:12px;margin:20px 0;color:#ddd;font-size:13px;overflow-wrap:anywhere;">
+                  Payment ID: ${response.razorpay_payment_id}
+                </div>
+                <a href="https://wa.me/919279182154?text=${encodedText}" target="_blank" rel="noopener"
+                   style="display:block;background:#25d366;color:#07150b;padding:17px;border-radius:12px;font-weight:bold;font-size:18px;text-decoration:none;margin-top:24px;">
+                  🟢 Send Order on WhatsApp
+                </a>
+                <p style="color:#aaa;font-size:12px;line-height:1.6;margin-top:20px;">
+                  Tap the button to open WhatsApp and press Send to confirm your order.
+                  If WhatsApp is not installed, the link may open WhatsApp Web.
+                </p>
+                <p style="color:#888;font-size:11px;margin-top:24px;">The Wok · Art Of Flavours</p>
+              </section>
+            </main>
+          `;
         } catch(err) {
-
-          alert(
-            err.message +
-            ' Your payment may have been received; do not pay again until you contact the restaurant.'
-          );
-
+          alert(err.message + ' Your payment may have been received; do not pay again until you contact the restaurant.');
           submit.disabled = false;
           submit.textContent = 'Pay securely & continue to WhatsApp';
         }
       },
 
-      modal: {
-        ondismiss: function() {
-          submit.disabled = false;
-          submit.textContent = 'Pay securely & continue to WhatsApp';
-        }
-      },
-
-      retry: {
-        enabled: true
-      }
+      modal:{ondismiss:function(){submit.disabled=false;submit.textContent='Pay securely & continue to WhatsApp';}},
+      retry:{enabled:true}
     };
 
     const checkout = new Razorpay(options);
-
-    checkout.on('payment.failed', function(response) {
-
-      alert(
-        response.error.description ||
-        'Payment failed. Please try again.'
-      );
-
+    checkout.on('payment.failed',function(response) {
+      alert(response.error.description || 'Payment failed. Please try again.');
       submit.disabled = false;
       submit.textContent = 'Pay securely & continue to WhatsApp';
     });
-
     checkout.open();
-
   } catch(err) {
-
     alert(err.message);
-
     submit.disabled = false;
     submit.textContent = 'Pay securely & continue to WhatsApp';
   }
 }
 
 renderProducts();
-
 </script>
-
 </body>
 </html>
