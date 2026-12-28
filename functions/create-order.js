@@ -114,7 +114,7 @@ if (currentMinutes < 900 || currentMinutes >= 1320) {
 
     const name = String(body.name || customer.name || "").trim();
     const phone = String(body.phone || "").trim();
-    const address = String(body.address || customer.address || "").trim();
+    const address = String(body.address ?? customer.address ?? "").trim();
     const orderType = String(body.order_type || "").trim();
 
     if (name.length < 2 || name.length > 80) {
@@ -132,8 +132,8 @@ if (currentMinutes < 900 || currentMinutes >= 1320) {
       return json({ error: "Pickup note is too long." }, 400);
     }
 
-    if (!orderType || orderType.length > 30) {
-      return json({ error: "Please select an order type." }, 400);
+    if (!["Home delivery", "Takeaway"].includes(orderType)) {
+      return json({ error: "Please select a valid order type." }, 400);
     }
 
     let subtotalPaise = 0;
