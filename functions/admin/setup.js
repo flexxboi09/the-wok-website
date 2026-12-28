@@ -88,10 +88,10 @@ export async function onRequestPost({ request, env }) {
       { success: true, message: "Admin account created." },
       { status: 201 }
     );
-  } catch {
-    return Response.json(
-      { error: "Setup failed. Check configuration and try again." },
-      { status: 500 }
-    );
-  }
+  } catch (error) {
+  console.error("THE WOK ADMIN SETUP ERROR:", error);
+  return Response.json(
+    { error: "Setup failed. Check Cloudflare function logs." },
+    { status: 500 }
+  );
 }
