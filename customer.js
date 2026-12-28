@@ -1,4 +1,3 @@
-
 import { auth } from "./firebase.js";
 
 import {
@@ -26,12 +25,16 @@ document.body.insertAdjacentHTML("beforeend", `
 <div id="wok-account">
   <button id="wok-open">👤 Login</button>
 </div>
+
 <div id="wok-auth">
   <div class="panel">
     <button class="secondary" id="wok-close">✕ Close</button>
+
     <h2>THE WOK Account</h2>
     <p id="wok-message">Sign in to continue.</p>
+
     <button id="wok-google">Continue with Google</button>
+
     <div id="wok-profile" style="display:none">
       <label>Full name</label>
       <input id="wok-name" maxlength="80" placeholder="Enter your name">
@@ -39,7 +42,7 @@ document.body.insertAdjacentHTML("beforeend", `
       <label>Google email</label>
       <input id="wok-email" disabled>
 
-      <label>Delivery address</label>
+      <label>Delivery address (optional)</label>
       <textarea id="wok-address" maxlength="300" rows="3"
         placeholder="House, street, area, Hiranpur"></textarea>
 
@@ -51,6 +54,7 @@ document.body.insertAdjacentHTML("beforeend", `
 `);
 
 const $ = id => document.getElementById(id);
+
 let currentUser = null;
 let currentCustomer = null;
 
@@ -72,7 +76,9 @@ $("wok-google").onclick = async () => {
 };
 
 async function customerRequest(body = {}) {
-  if (!currentUser) throw new Error("Please log in first.");
+  if (!currentUser) {
+    throw new Error("Please log in first.");
+  }
 
   const token = await currentUser.getIdToken();
 
@@ -121,6 +127,7 @@ onAuthStateChanged(auth, async user => {
 
     $("wok-message").textContent =
       "Welcome, " + (customer.name || user.displayName || "Customer");
+
   } catch (error) {
     $("wok-message").textContent = error.message;
   }
@@ -136,8 +143,10 @@ $("wok-save").onclick = async () => {
     });
 
     $("wok-message").textContent = "Profile saved successfully!";
+
     $("wok-name").value = customer.name || "";
     $("wok-address").value = customer.address || "";
+
   } catch (error) {
     $("wok-message").textContent = error.message;
   }
@@ -159,11 +168,12 @@ window.THEWOK_AUTH = {
     const customer = await customerRequest();
 
     const name = (customer.name || "").trim();
-    const address = (customer.address || "").trim();
 
-    if (name.length < 2 || !address) {
+    if (name.length < 2) {
       $("wok-auth").style.display = "flex";
-      throw new Error("Please complete and save your name and delivery address in My Account.");
+      throw new Error(
+        "Please complete and save your name in My Account."
+      );
     }
 
     return {
@@ -171,7 +181,7 @@ window.THEWOK_AUTH = {
       uid: currentUser.uid,
       email: currentUser.email,
       name,
-      address
+      address: ""
     };
   }
 };
