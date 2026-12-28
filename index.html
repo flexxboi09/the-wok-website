@@ -224,67 +224,124 @@ function closeCart() {
   document.getElementById('overlay').classList.remove('show');
 }
 
+
 async function placeOrder(e) {
   e.preventDefault();
+
   if (!Object.keys(cart).length) {
-    alert('Please add an item to your cart first.');
-    return;
-  }
-  if (typeof Razorpay === 'undefined') {
-    alert('Secure payment checkout could not load. Please refresh and try again.');
+    alert("Please add an item to your cart first.");
     return;
   }
 
-  const name = document.getElementById('custName').value.trim();
-  const phone = document.getElementById('phone').value.trim();
-  const address = document.getElementById('address').value.trim();
-  const type = document.querySelector('input[name="ordertype"]:checked').value;
-  const notes = document.getElementById('notes').value.trim();
-  const items = products.filter(p => cart[p.id]).map(p => ({id:p.id,quantity:cart[p.id]}));
-  const submit = document.querySelector('#checkout .submit');
+  if (typeof Razorpay === "undefined") {
+    alert("Payment checkout could not load. Please refresh.");
+    return;
+  }
+
+  const submit = document.querySelector("#checkout .submit");
   submit.disabled = true;
-  submit.textContent = 'Preparing secure checkout…';
+  submit.textContent = "Checking login...";
 
   try {
-    const orderRes = await fetch('/create-order', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({items})
+    if (!window.THEWOK_AUTH) {
+      throw new Error("Login is still loading. Please refresh and try again.");
+    }
+
+    const customer = await window.THEWOK_AUTH.getCheckoutData();
+
+    const name = document.getElementById("custName").value.trim() || customer.name;
+    const phone = document.getElementById("phone").value.trim();
+    const address = document.getElementById("address").value.trim() || customer.address;
+    const type = document.querySelector('input[name="ordertype"]:checked').value;
+    const notes = document.getElementById("notes").value.trim();
+
+    if (!/^[0-9]{10}$/.test(phone)) {
+      throw new Error("Enter a valid 10-digit mobile number.");
+    }
+
+    if (!address) {
+      throw new Error("Please enter your delivery address.");
+    }
+
+    const items = products
+      .filter(p => cart[p.id])
+      .map(p => ({ id: p.id, quantity: cart[p.id] }));
+
+    submit.textContent = "Preparing secure checkout...";
+
+    const orderRes = await fetch("/create-order", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${customer.token}`
+      },
+      body: JSON.stringify({
+        items,
+        name,
+        phone,
+        address,
+        order_type: type,
+        notes
+      })
     });
+
     const orderData = await orderRes.json();
-    if (!orderRes.ok) throw new Error(orderData.error || 'Could not create payment order.');
+
+    if (!orderRes.ok) {
+      throw new Error(orderData.error || "Could not create order.");
+    }
 
     const options = {
-      key:orderData.keyId,
-      amount:orderData.amount,
-      currency:orderData.currency,
-      name:'The Wok',
-      description:'Food order payment',
-      order_id:orderData.orderId,
-      prefill:{name,contact:phone},
-      notes:{customer_name:name,phone,order_type:type},
-      theme:{color:'#ff7628'},
+      key: orderData.keyId,
+      amount: orderData.amount,
+      currency: orderData.currency,
+      name: "The Wok",
+      description: "Food order payment",
+      order_id: orderData.orderId,
+      prefill: {
+        name,
+        email: customer.email,
+        contact: phone
+      },
+      notes: {
+        customer_name: name,
+        phone,
+        order_type: type
+      },
+      theme: { color: "#ff7628" },
 
-      handler:async function(response) {
-        submit.textContent = 'Verifying payment…';
+      handler: async function(response) {
+        submit.textContent = "Verifying payment...";
+
         try {
-          const verifyRes = await fetch('/verify-payment', {
-            method:'POST',
-            headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({
-              razorpay_order_id:response.razorpay_order_id,
-              razorpay_payment_id:response.razorpay_payment_id,
-              razorpay_signature:response.razorpay_signature
+          const verifyRes = await fetch("/verify-payment", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${customer.token}`
+            },
+            body: JSON.stringify({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
             })
           });
+
           const verifyData = await verifyRes.json();
+
           if (!verifyRes.ok || !verifyData.verified) {
-            throw new Error(verifyData.error || 'Payment could not be verified. Please contact The Wok before retrying.');
+            throw new Error(
+              verifyData.error || "Payment could not be verified."
+            );
           }
 
-          const lines = products.filter(p => cart[p.id]).map(p => `${p.name} x ${cart[p.id]} = ₹${p.price*cart[p.id]}`);
+          const lines = products
+            .filter(p => cart[p.id])
+            .map(p => `${p.name} x ${cart[p.id]} = ₹${p.price * cart[p.id]}`);
+
           const msg = `Hello The Wok! My payment was successful.
 
+*Order ID:* ${orderData.localOrderId}
 *Payment ID:* ${response.razorpay_payment_id}
 *Customer:* ${name}
 *Phone:* ${phone}
@@ -292,60 +349,76 @@ async function placeOrder(e) {
 *Address:* ${address}
 
 *Items:*
-${lines.join('\n')}
+${lines.join("\n")}
 
-*Paid amount:* ₹${(orderData.amount/100).toFixed(2)}
-*Requests:* ${notes || 'None'}
+*Paid amount:* ₹${(orderData.amount / 100).toFixed(2)}
+*Requests:* ${notes || "None"}
 
 Please confirm my order.`;
 
           const encodedText = encodeURIComponent(msg);
 
-          // Payment has been verified. Show a cross-platform success page.
-          // Customer taps the WhatsApp button; the app/browser handles the link.
           document.body.innerHTML = `
             <main style="min-height:100vh;background:#101010;color:white;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;">
               <section style="max-width:430px;width:100%;">
-                <div style="font-size:68px;color:#25d366;line-height:1.2;">✓</div>
-                <h1 style="color:#25d366;margin:12px 0;">Payment Successful!</h1>
-                <p style="color:#ccc;font-size:16px;line-height:1.6;">Your payment has been received.<br>Now send your order to The Wok.</p>
+                <div style="font-size:68px;color:#25d366;">✓</div>
+                <h1 style="color:#25d366;">Payment Successful!</h1>
+                <p style="color:#ccc;line-height:1.6;">
+                  Your payment has been verified.
+                  Now send your order to The Wok.
+                </p>
                 <div style="background:#1c1c1c;padding:14px;border-radius:12px;margin:20px 0;color:#ddd;font-size:13px;overflow-wrap:anywhere;">
-                  Payment ID: ${response.razorpay_payment_id}
+                  Order ID: ${orderData.localOrderId}
                 </div>
-                <a href="https://wa.me/919279182154?text=${encodedText}" target="_blank" rel="noopener"
+                <a href="https://wa.me/919279182154?text=${encodedText}"
+                   target="_blank" rel="noopener"
                    style="display:block;background:#25d366;color:#07150b;padding:17px;border-radius:12px;font-weight:bold;font-size:18px;text-decoration:none;margin-top:24px;">
                   🟢 Send Order on WhatsApp
                 </a>
-                <p style="color:#aaa;font-size:12px;line-height:1.6;margin-top:20px;">
-                  Tap the button to open WhatsApp and press Send to confirm your order.
-                  If WhatsApp is not installed, the link may open WhatsApp Web.
+                <p style="color:#aaa;font-size:12px;margin-top:20px;">
+                  Tap the button and press Send in WhatsApp.
                 </p>
-                <p style="color:#888;font-size:11px;margin-top:24px;">The Wok · Art Of Flavours</p>
+                <p style="color:#888;font-size:11px;margin-top:24px;">
+                  The Wok · Art Of Flavours
+                </p>
               </section>
             </main>
           `;
+
         } catch(err) {
-          alert(err.message + ' Your payment may have been received; do not pay again until you contact the restaurant.');
+          alert(
+            err.message +
+            " If payment was deducted, contact The Wok before paying again."
+          );
           submit.disabled = false;
-          submit.textContent = 'Pay securely & continue to WhatsApp';
+          submit.textContent = "Pay securely & continue to WhatsApp";
         }
       },
 
-      modal:{ondismiss:function(){submit.disabled=false;submit.textContent='Pay securely & continue to WhatsApp';}},
-      retry:{enabled:true}
+      modal: {
+        ondismiss: function() {
+          submit.disabled = false;
+          submit.textContent = "Pay securely & continue to WhatsApp";
+        }
+      },
+
+      retry: { enabled: true }
     };
 
     const checkout = new Razorpay(options);
-    checkout.on('payment.failed',function(response) {
-      alert(response.error.description || 'Payment failed. Please try again.');
+
+    checkout.on("payment.failed", function(response) {
+      alert(response.error.description || "Payment failed.");
       submit.disabled = false;
-      submit.textContent = 'Pay securely & continue to WhatsApp';
+      submit.textContent = "Pay securely & continue to WhatsApp";
     });
+
     checkout.open();
+
   } catch(err) {
     alert(err.message);
     submit.disabled = false;
-    submit.textContent = 'Pay securely & continue to WhatsApp';
+    submit.textContent = "Pay securely & continue to WhatsApp";
   }
 }
 
