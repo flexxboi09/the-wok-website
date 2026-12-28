@@ -13,84 +13,110 @@ const provider = new GoogleAuthProvider();
 const style = document.createElement("style");
 style.textContent = `
 #wok-account{position:fixed;right:16px;bottom:18px;z-index:20}
-#wok-account button{background:#ff7628;color:#160d07;border:0;border-radius:30px;padding:13px 19px;font-weight:bold}
+#wok-account button,#wok-auth button{background:#ff7628;color:#160d07;border:0;border-radius:10px;padding:12px;font-weight:bold}
 #wok-auth{display:none;position:fixed;inset:0;z-index:30;background:#000c;align-items:center;justify-content:center;padding:18px}
-#wok-auth .panel{background:#1a1a1a;color:white;padding:24px;border-radius:16px;width:100%;max-width:390px}
-#wok-auth button{margin:6px 4px;padding:12px;border-radius:8px;background:#ff7628;color:#160d07}
+#wok-auth .panel{background:#1a1a1a;color:white;padding:24px;border-radius:16px;width:100%;max-width:390px;max-height:85vh;overflow:auto}
+#wok-auth input,#wok-auth textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0 14px;padding:12px;border-radius:8px;border:1px solid #555;background:#292929;color:white}
+#wok-auth label{font-size:14px}
+#wok-auth .secondary{background:#444;color:white}
 `;
 document.head.append(style);
 
 document.body.insertAdjacentHTML("beforeend", `
-<div id="wok-account">
-  <button id="wok-open">👤 Login</button>
-</div>
+<div id="wok-account"><button id="wok-open">👤 Login</button></div>
 <div id="wok-auth">
-  <div class="panel">
-    <button id="wok-close">✕</button>
-    <h2>THE WOK Account</h2>
-    <p id="wok-message">Sign in to your account.</p>
-    <button id="wok-google">Continue with Google</button>
-    <button id="wok-logout" style="display:none">Logout</button>
+ <div class="panel">
+  <button class="secondary" id="wok-close">✕ Close</button>
+  <h2>THE WOK Account</h2>
+  <p id="wok-message">Sign in to continue.</p>
+  <button id="wok-google">Continue with Google</button>
+  <div id="wok-profile" style="display:none">
+   <label>Full name</label>
+   <input id="wok-name" maxlength="80" placeholder="Enter your name">
+   <label>Google email</label>
+   <input id="wok-email" disabled>
+   <label>Delivery address</label>
+   <textarea id="wok-address" maxlength="300" rows="3" placeholder="House, street, area, Hiranpur"></textarea>
+   <button id="wok-save">Save Profile</button>
+   <button class="secondary" id="wok-logout">Logout</button>
   </div>
+ </div>
 </div>
 `);
 
 const $ = id => document.getElementById(id);
+let currentUser = null;
 
-$("wok-open").onclick = () => {
-  $("wok-auth").style.display = "flex";
-};
-
-$("wok-close").onclick = () => {
-  $("wok-auth").style.display = "none";
-};
+$("wok-open").onclick = () => $("wok-auth").style.display = "flex";
+$("wok-close").onclick = () => $("wok-auth").style.display = "none";
 
 $("wok-google").onclick = async () => {
-  try {
-    $("wok-message").textContent = "Opening Google sign-in...";
-    await signInWithPopup(auth, provider);
-  } catch (error) {
-    $("wok-message").textContent = error.message;
-  }
+ try {
+  $("wok-message").textContent = "Opening Google sign-in...";
+  await signInWithPopup(auth, provider);
+ } catch(error) {
+  $("wok-message").textContent = error.message;
+ }
 };
 
+async function customerRequest(body = {}) {
+ const token = await currentUser.getIdToken();
+ const response = await fetch("/customer/me", {
+  method: "POST",
+  headers: {
+   "Content-Type": "application/json",
+   Authorization: `Bearer ${token}`
+  },
+  body: JSON.stringify(body)
+ });
+ const data = await response.json();
+ if (!response.ok) throw new Error(data.error || "Request failed");
+ return data.customer;
+}
+
 onAuthStateChanged(auth, async user => {
-  if (!user) {
-    $("wok-open").textContent = "👤 Login";
-    $("wok-logout").style.display = "none";
-    $("wok-google").style.display = "inline-block";
-    $("wok-message").textContent = "Sign in to your account.";
-    return;
-  }
+ currentUser = user;
 
-  $("wok-open").textContent = "👤 My Account";
-  $("wok-logout").style.display = "inline-block";
-  $("wok-google").style.display = "none";
+ if (!user) {
+  $("wok-open").textContent = "👤 Login";
+  $("wok-profile").style.display = "none";
+  $("wok-google").style.display = "inline-block";
+  $("wok-message").textContent = "Sign in to continue.";
+  return;
+ }
 
-  $("wok-message").textContent =
-    "Welcome, " + (user.displayName || user.email);
+ $("wok-open").textContent = "👤 My Account";
+ $("wok-google").style.display = "none";
+ $("wok-profile").style.display = "block";
+ $("wok-message").textContent = "Loading profile...";
 
-  try {
-    const token = await user.getIdToken();
-
-    const response = await fetch("/customer/me", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) throw new Error(data.error);
-
-    $("wok-message").textContent =
-      "Welcome, " + (user.displayName || user.email);
-  } catch (error) {
-    $("wok-message").textContent = error.message;
-  }
+ try {
+  const customer = await customerRequest();
+  $("wok-name").value = customer.name || "";
+  $("wok-email").value = customer.phone || user.email || "";
+  $("wok-address").value = customer.address || "";
+  $("wok-message").textContent = "Welcome, " + (customer.name || user.displayName || "Customer");
+ } catch(error) {
+  $("wok-message").textContent = error.message;
+ }
 });
 
+$("wok-save").onclick = async () => {
+ try {
+  $("wok-message").textContent = "Saving...";
+  const customer = await customerRequest({
+   name: $("wok-name").value,
+   address: $("wok-address").value
+  });
+  $("wok-message").textContent = "Profile saved successfully!";
+  $("wok-name").value = customer.name || "";
+  $("wok-address").value = customer.address || "";
+ } catch(error) {
+  $("wok-message").textContent = error.message;
+ }
+};
+
 $("wok-logout").onclick = async () => {
-  await signOut(auth);
+ await signOut(auth);
+ $("wok-auth").style.display = "none";
 };
