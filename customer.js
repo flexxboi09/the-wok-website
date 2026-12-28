@@ -350,7 +350,7 @@ window.THEWOK_AUTH = {
       uid: currentUser.uid,
       email: currentUser.email,
       name,
-      address: ""
+      address: (customer.address || "").trim()
     };
   }
 };

@@ -75,9 +75,9 @@ const hour = Number(timeParts.find(p => p.type === "hour").value);
 const minute = Number(timeParts.find(p => p.type === "minute").value);
 const currentMinutes = hour * 60 + minute;
 
-if (currentMinutes < 720 || currentMinutes >= 1320) {
+if (currentMinutes < 900 || currentMinutes >= 1320) {
   return json({
-    error: "THE WOK is currently closed. Online ordering opens daily at 12:00 PM and closes at 10:00 PM."
+    error: "THE WOK is currently closed. Online ordering opens daily at 3:00 PM and closes at 10:00 PM."
   }, 403);
 }
     if (!env.DB) {
@@ -114,7 +114,7 @@ if (currentMinutes < 720 || currentMinutes >= 1320) {
 
     const name = String(body.name || customer.name || "").trim();
     const phone = String(body.phone || "").trim();
-    const address = String(body.address || customer.address || "").trim();
+    const address = String(body.address ?? customer.address ?? "").trim();
     const orderType = String(body.order_type || "").trim();
 
     if (name.length < 2 || name.length > 80) {
@@ -125,12 +125,15 @@ if (currentMinutes < 720 || currentMinutes >= 1320) {
       return json({ error: "Please enter a valid phone number." }, 400);
     }
 
-    if (!address || address.length > 300) {
+    if (orderType === "Home delivery" && (!address || address.length > 300)) {
       return json({ error: "Please enter a valid delivery address." }, 400);
     }
+    if (orderType === "Takeaway" && address.length > 300) {
+      return json({ error: "Pickup note is too long." }, 400);
+    }
 
-    if (!orderType || orderType.length > 30) {
-      return json({ error: "Please select an order type." }, 400);
+    if (!["Home delivery", "Takeaway"].includes(orderType)) {
+      return json({ error: "Please select a valid order type." }, 400);
     }
 
     let subtotalPaise = 0;
