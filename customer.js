@@ -23,100 +23,155 @@ style.textContent = `
 document.head.append(style);
 
 document.body.insertAdjacentHTML("beforeend", `
-<div id="wok-account"><button id="wok-open">👤 Login</button></div>
+<div id="wok-account">
+  <button id="wok-open">👤 Login</button>
+</div>
 <div id="wok-auth">
- <div class="panel">
-  <button class="secondary" id="wok-close">✕ Close</button>
-  <h2>THE WOK Account</h2>
-  <p id="wok-message">Sign in to continue.</p>
-  <button id="wok-google">Continue with Google</button>
-  <div id="wok-profile" style="display:none">
-   <label>Full name</label>
-   <input id="wok-name" maxlength="80" placeholder="Enter your name">
-   <label>Google email</label>
-   <input id="wok-email" disabled>
-   <label>Delivery address</label>
-   <textarea id="wok-address" maxlength="300" rows="3" placeholder="House, street, area, Hiranpur"></textarea>
-   <button id="wok-save">Save Profile</button>
-   <button class="secondary" id="wok-logout">Logout</button>
+  <div class="panel">
+    <button class="secondary" id="wok-close">✕ Close</button>
+    <h2>THE WOK Account</h2>
+    <p id="wok-message">Sign in to continue.</p>
+    <button id="wok-google">Continue with Google</button>
+    <div id="wok-profile" style="display:none">
+      <label>Full name</label>
+      <input id="wok-name" maxlength="80" placeholder="Enter your name">
+
+      <label>Google email</label>
+      <input id="wok-email" disabled>
+
+      <label>Delivery address</label>
+      <textarea id="wok-address" maxlength="300" rows="3"
+        placeholder="House, street, area, Hiranpur"></textarea>
+
+      <button id="wok-save">Save Profile</button>
+      <button class="secondary" id="wok-logout">Logout</button>
+    </div>
   </div>
- </div>
 </div>
 `);
 
 const $ = id => document.getElementById(id);
 let currentUser = null;
+let currentCustomer = null;
 
-$("wok-open").onclick = () => $("wok-auth").style.display = "flex";
-$("wok-close").onclick = () => $("wok-auth").style.display = "none";
+$("wok-open").onclick = () => {
+  $("wok-auth").style.display = "flex";
+};
+
+$("wok-close").onclick = () => {
+  $("wok-auth").style.display = "none";
+};
 
 $("wok-google").onclick = async () => {
- try {
-  $("wok-message").textContent = "Opening Google sign-in...";
-  await signInWithPopup(auth, provider);
- } catch(error) {
-  $("wok-message").textContent = error.message;
- }
+  try {
+    $("wok-message").textContent = "Opening Google sign-in...";
+    await signInWithPopup(auth, provider);
+  } catch (error) {
+    $("wok-message").textContent = error.message;
+  }
 };
 
 async function customerRequest(body = {}) {
- const token = await currentUser.getIdToken();
- const response = await fetch("/customer/me", {
-  method: "POST",
-  headers: {
-   "Content-Type": "application/json",
-   Authorization: `Bearer ${token}`
-  },
-  body: JSON.stringify(body)
- });
- const data = await response.json();
- if (!response.ok) throw new Error(data.error || "Request failed");
- return data.customer;
+  if (!currentUser) throw new Error("Please log in first.");
+
+  const token = await currentUser.getIdToken();
+
+  const response = await fetch("/customer/me", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify(body)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed.");
+  }
+
+  currentCustomer = data.customer;
+  return data.customer;
 }
 
 onAuthStateChanged(auth, async user => {
- currentUser = user;
+  currentUser = user;
+  currentCustomer = null;
 
- if (!user) {
-  $("wok-open").textContent = "👤 Login";
-  $("wok-profile").style.display = "none";
-  $("wok-google").style.display = "inline-block";
-  $("wok-message").textContent = "Sign in to continue.";
-  return;
- }
+  if (!user) {
+    $("wok-open").textContent = "👤 Login";
+    $("wok-profile").style.display = "none";
+    $("wok-google").style.display = "inline-block";
+    $("wok-message").textContent = "Sign in to continue.";
+    return;
+  }
 
- $("wok-open").textContent = "👤 My Account";
- $("wok-google").style.display = "none";
- $("wok-profile").style.display = "block";
- $("wok-message").textContent = "Loading profile...";
+  $("wok-open").textContent = "👤 My Account";
+  $("wok-google").style.display = "none";
+  $("wok-profile").style.display = "block";
+  $("wok-message").textContent = "Loading profile...";
 
- try {
-  const customer = await customerRequest();
-  $("wok-name").value = customer.name || "";
-  $("wok-email").value = customer.phone || user.email || "";
-  $("wok-address").value = customer.address || "";
-  $("wok-message").textContent = "Welcome, " + (customer.name || user.displayName || "Customer");
- } catch(error) {
-  $("wok-message").textContent = error.message;
- }
+  try {
+    const customer = await customerRequest();
+
+    $("wok-name").value = customer.name || "";
+    $("wok-email").value = user.email || "";
+    $("wok-address").value = customer.address || "";
+
+    $("wok-message").textContent =
+      "Welcome, " + (customer.name || user.displayName || "Customer");
+  } catch (error) {
+    $("wok-message").textContent = error.message;
+  }
 });
 
 $("wok-save").onclick = async () => {
- try {
-  $("wok-message").textContent = "Saving...";
-  const customer = await customerRequest({
-   name: $("wok-name").value,
-   address: $("wok-address").value
-  });
-  $("wok-message").textContent = "Profile saved successfully!";
-  $("wok-name").value = customer.name || "";
-  $("wok-address").value = customer.address || "";
- } catch(error) {
-  $("wok-message").textContent = error.message;
- }
+  try {
+    $("wok-message").textContent = "Saving...";
+
+    const customer = await customerRequest({
+      name: $("wok-name").value,
+      address: $("wok-address").value
+    });
+
+    $("wok-message").textContent = "Profile saved successfully!";
+    $("wok-name").value = customer.name || "";
+    $("wok-address").value = customer.address || "";
+  } catch (error) {
+    $("wok-message").textContent = error.message;
+  }
 };
 
 $("wok-logout").onclick = async () => {
- await signOut(auth);
- $("wok-auth").style.display = "none";
+  await signOut(auth);
+  $("wok-auth").style.display = "none";
+};
+
+// Secure customer information for checkout.
+window.THEWOK_AUTH = {
+  async getCheckoutData() {
+    if (!currentUser) {
+      $("wok-auth").style.display = "flex";
+      throw new Error("Please sign in with Google before checkout.");
+    }
+
+    const customer = await customerRequest();
+
+    const name = (customer.name || "").trim();
+    const address = (customer.address || "").trim();
+
+    if (name.length < 2 || !address) {
+      $("wok-auth").style.display = "flex";
+      throw new Error("Please complete and save your name and delivery address in My Account.");
+    }
+
+    return {
+      token: await currentUser.getIdToken(),
+      uid: currentUser.uid,
+      email: currentUser.email,
+      name,
+      address
+    };
+  }
 };
