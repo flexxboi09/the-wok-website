@@ -26,6 +26,9 @@ style.textContent = `
 .wok-order strong{color:#fff}
 .wok-order-items{border-top:1px solid #555;margin-top:10px;padding-top:8px}
 #wok-orders button{margin-top:8px}
+.wok-review{border-top:1px solid #555;margin-top:12px;padding-top:12px}
+.wok-review select,.wok-review textarea{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:8px;background:#171717;color:white;border:1px solid #555}
+.wok-review button{background:#ff7628;color:#160d07;border:0;border-radius:8px;padding:10px 14px;font-weight:bold}
 `;
 
 document.head.append(style);
@@ -167,6 +170,8 @@ async function loadOrders() {
       `${orders.length} order(s) found.`;
 
     $("wok-orders-list").innerHTML = orders.map(order => {
+      const safeOrderId = escapeHTML(order.id);
+
       const items = (order.items || []).map(item => `
         <p>
           ${escapeHTML(item.item_name)}
@@ -177,14 +182,42 @@ async function loadOrders() {
 
       return `
         <div class="wok-order">
-          <p><strong>Order:</strong> ${escapeHTML(order.id)}</p>
+          <p><strong>Order:</strong> ${safeOrderId}</p>
           <p><strong>Date:</strong> ${escapeHTML(order.created_at)}</p>
           <p><strong>Total:</strong> ${formatMoney(order.total_paise)}</p>
           <p><strong>Payment:</strong> ${escapeHTML(order.payment_status)}</p>
           <p><strong>Status:</strong> ${escapeHTML(order.order_status)}</p>
+
           <div class="wok-order-items">
             <strong>Items</strong>
             ${items || "<p>Item details unavailable.</p>"}
+          </div>
+
+          <div class="wok-review" id="review-${safeOrderId}">
+            <strong>⭐ Rate your order</strong>
+
+            <select id="rating-${safeOrderId}">
+              <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+              <option value="4">⭐⭐⭐⭐ Very Good</option>
+              <option value="3">⭐⭐⭐ Good</option>
+              <option value="2">⭐⭐ Poor</option>
+              <option value="1">⭐ Very Poor</option>
+            </select>
+
+            <textarea
+              id="review-text-${safeOrderId}"
+              maxlength="500"
+              placeholder="Write your experience (optional)"
+            ></textarea>
+
+            <button
+              type="button"
+              onclick="submitWokReview('${safeOrderId}')"
+            >
+              Submit Review
+            </button>
+
+            <p id="review-message-${safeOrderId}"></p>
           </div>
         </div>
       `;
@@ -194,6 +227,45 @@ async function loadOrders() {
     $("wok-orders-message").textContent = error.message;
   }
 }
+
+window.submitWokReview = async function(orderId) {
+  const message = $("review-message-" + orderId);
+  const reviewBox = $("review-" + orderId);
+  const button = reviewBox.querySelector("button");
+
+  try {
+    button.disabled = true;
+    message.textContent = "Submitting review...";
+
+    const token = await currentUser.getIdToken();
+
+    const response = await fetch("/reviews", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        order_id: orderId,
+        rating: Number($("rating-" + orderId).value),
+        review_text: $("review-text-" + orderId).value.trim()
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Could not submit review.");
+    }
+
+    reviewBox.innerHTML =
+      "<strong>⭐ Review submitted. Thank you!</strong>";
+
+  } catch (error) {
+    message.textContent = error.message;
+    button.disabled = false;
+  }
+};
 
 $("wok-load-orders").onclick = loadOrders;
 
