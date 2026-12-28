@@ -432,6 +432,119 @@ async function placeOrder(e) {
       throw new Error(orderData.error || "Could not create order.");
     }
 
+    
     const options = {
       key: orderData.keyId,
-   
+      amount: orderData.amount,
+      currency: orderData.currency,
+      name: "THE WOK",
+      description: "THE WOK food order",
+      order_id: orderData.orderId,
+      prefill: {
+        name: name,
+        contact: phone
+      },
+      theme: { color: "#ff7628" },
+
+      handler: async function(payment) {
+        try {
+          submit.textContent = "Verifying payment...";
+
+          const verifyRes = await fetch("/verify-payment", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${customer.token}`
+            },
+            body: JSON.stringify({
+              orderId: payment.razorpay_order_id,
+              paymentId: payment.razorpay_payment_id,
+              signature: payment.razorpay_signature
+            })
+          });
+
+          const verifyData = await verifyRes.json();
+
+          if (!verifyRes.ok || !verifyData.verified) {
+            throw new Error(
+              verifyData.error || "Payment verification failed."
+            );
+          }
+
+          const message =
+            "Hello THE WOK! My payment was successful.\n" +
+            "Order ID: " + orderData.localOrderId + "\n" +
+            "Name: " + name + "\n" +
+            "Phone: " + phone + "\n" +
+            "Address: " + address + "\n" +
+            "Order type: " + type + "\n" +
+            "Items: " + products
+              .filter(p => cart[p.id])
+              .map(p => p.name + " x " + cart[p.id])
+              .join(", ") + "\n" +
+            "Total: ₹" + (orderData.amount / 100) + "\n" +
+            "Payment ID: " + payment.razorpay_payment_id +
+            (notes ? "\nRequests: " + notes : "");
+
+          document.body.innerHTML = `
+            <main style="min-height:100vh;background:#101010;color:white;display:grid;place-items:center;text-align:center;padding:24px;font-family:Arial">
+              <div>
+                <div style="font-size:56px;color:#55d98b">✓</div>
+                <h1>Payment Successful!</h1>
+                <p>Your payment has been verified.</p>
+                <p>Opening WhatsApp...</p>
+                <p>Order ID: ${orderData.localOrderId}</p>
+                <a style="color:#ff7628" href="https://wa.me/919279182154?text=${encodeURIComponent(message)}">
+                  Continue to WhatsApp
+                </a>
+              </div>
+            </main>
+          `;
+
+          window.location.href =
+            "https://wa.me/919279182154?text=" +
+            encodeURIComponent(message);
+
+        } catch(error) {
+          alert(error.message);
+          submit.disabled = false;
+          submit.textContent = "Pay securely & continue to WhatsApp";
+        }
+      },
+
+      modal: {
+        ondismiss: function() {
+          submit.disabled = false;
+          submit.textContent = "Pay securely & continue to WhatsApp";
+        }
+      }
+    };
+
+    const razorpay = new Razorpay(options);
+
+    razorpay.on("payment.failed", function(response) {
+      alert(
+        response.error?.description || "Payment failed. Please try again."
+      );
+
+      submit.disabled = false;
+      submit.textContent = "Pay securely & continue to WhatsApp";
+    });
+
+    razorpay.open();
+
+  } catch(error) {
+    alert(error.message || "Unable to start checkout.");
+    submit.disabled = false;
+    submit.textContent = "Pay securely & continue to WhatsApp";
+  }
+}
+
+renderProducts();
+renderPublicReviews();
+
+</script>
+
+<script type="module" src="customer.js"></script>
+</body>
+</html>
