@@ -1,0 +1,18 @@
+{
+  "name": "THE WOK POS",
+  "short_name": "WOK POS",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#111111",
+  "description": "Private restaurant billing and kitchen POS for THE WOK",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
